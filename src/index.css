@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Primary Teal — ~25% */
+  --color-primary: #0E7C7B;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #0a5c5b;
+  --color-on-primary-container: #F2E8D5;
+
+  /* Teal accents / labels */
+  --color-secondary: #0E7C7B;
+  --color-secondary-container: #d4ebea;
+
+  /* Golden Yellow — ~5% accent */
+  --color-tertiary: #C9A227;
+  --color-on-tertiary: #2E3236;
+
+  /* Warm Cream + White — ~60% */
+  --color-background: #F2E8D5;
+  --color-surface: #ffffff;
+  --color-surface-dim: #f7f1e6;
+  --color-surface-variant: #e5d9c4;
+
+  /* Deep Charcoal — ~10% */
+  --color-charcoal: #2E3236;
+  --color-on-surface: #2E3236;
+  --color-on-surface-variant: #5c6166;
+
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-body antialiased;
+  }
+}
+
+@layer utilities {
+  .display-lg {
+    @apply font-sans text-5xl font-bold tracking-tight leading-[1.1];
+  }
+  .headline-lg {
+    @apply font-sans text-3xl font-semibold tracking-tight leading-tight;
+  }
+  .headline-md {
+    @apply font-sans text-2xl font-semibold leading-tight;
+  }
+  .body-lg {
+    @apply font-body text-lg leading-relaxed;
+  }
+  .body-md {
+    @apply font-body text-base leading-normal;
+  }
+  .label-caps {
+    @apply font-body text-xs font-semibold uppercase tracking-widest;
+  }
+}
