@@ -390,7 +390,7 @@ export default function Home() {
 
           <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
             {[
-              { abbr: 'KS', name: 'Kansas (Kansas City)' },
+              { abbr: 'KS', name: 'Kansas' },
               { abbr: 'MO', name: 'Missouri' },
             ].map((state) => (
               <motion.div
@@ -422,9 +422,9 @@ export default function Home() {
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100 }}
           >
-            <h2 className="text-3xl md:text-5xl font-bold text-charcoal mb-6">Want a free inspection?</h2>
+            <h2 className="text-3xl md:text-5xl font-bold text-charcoal mb-6">You Deserve a Free Roof Check!?</h2>
             <p className="body-lg text-on-surface-variant mb-10 max-w-xl">
-              Give us a call to schedule your free roof inspection in Kansas or Missouri.
+              Not sure what condition your roof is in? We're here to help! Proudly serving homeowners throughout the Kansas City metro on both sides of the state line.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 w-full max-w-lg justify-center">
               <motion.a
