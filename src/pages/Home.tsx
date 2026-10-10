@@ -64,7 +64,7 @@ export default function Home() {
               className="mb-7 h-20 w-auto rounded-xl   shadow-lg sm:h-24"
             />
             <h1 className="mb-5 text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl">
-              Top-Notch <span className="text-primary drop-shadow-sm">From the Top Down.</span>
+              Roof Looking Rough? <span className="text-primary drop-shadow-sm">Call the Duck.</span>
             </h1>
             <p className="mb-10 max-w-2xl text-base font-medium leading-relaxed text-surface-dim opacity-90 md:text-xl">
               Give us a call to schedule your free inspection. We proudly serve homeowners throughout Kansas and Missouri.
@@ -137,7 +137,7 @@ export default function Home() {
             <span className="label-caps text-primary mb-4 block">OUR MISSION</span>
             {/* <h2 className="text-3xl md:text-4xl font-bold text-charcoal mb-6">Lower Bills. Better Homes. For Everyone.</h2> */}
             <p className="body-lg text-on-surface-variant leading-relaxed">
-             Teal Roofing exists to give Kansas City homeowners a roof they can trust and a process they don't have to worry about. We tell people the truth about their roof, explain their options plainly, and stand with them through every step, insurance claims included. Every job is done right the first time, and we treat every home like it's our own.- our mission statment
+             Teal Roofing exists to give Kansas City homeowners a roof they can trust and a process they don't have to worry about. We tell people the truth about their roof, explain their options plainly, and stand with them through every step, insurance claims included. Every job is done right the first time, and we treat every home like it's our own.
             </p>
           </motion.div>
 
