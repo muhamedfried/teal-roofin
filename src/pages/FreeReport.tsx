@@ -1,12 +1,10 @@
-import { useState, FormEvent, useEffect } from 'react';
-import { Phone, Mail, MessageSquare, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useState, useEffect } from 'react';
+import { Phone, Check, Camera, MessageCircle } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
  
 export default function FreeReport() {
   const [searchParams] = useSearchParams();
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [address, setAddress] = useState('');
  
   useEffect(() => {
@@ -16,138 +14,199 @@ export default function FreeReport() {
     }
   }, [searchParams]);
  
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-    }, 1500);
-  };
- 
   return (
-    <div className="pt-32 pb-20">
-      <div className="max-w-7xl mx-auto px-8">
-        <section className="mb-20 text-center max-w-3xl mx-auto">
-          <h1 className="display-lg text-charcoal mb-6">Your High-Performance Energy Report</h1>
-          <p className="body-lg text-on-surface-variant">Secure your legacy with a comprehensive analysis of your home's energy efficiency and solar potential.</p>
+    <div className="bg-surface-dim pt-32 pb-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <section className="mx-auto mb-14 max-w-3xl text-center">
+          <h1 className="display-lg text-charcoal mb-6">Book Your Free Roof Inspection</h1>
+          <p className="body-lg text-on-surface-variant">Find out exactly what's going on with your roof. No cost, no pressure.</p>
         </section>
  
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-7 bg-white p-10 rounded-2xl shadow-sm border border-surface-variant min-h-[500px] flex flex-col justify-center">
-            <AnimatePresence mode="wait">
-              {!submitted ? (
-                <motion.div
-                  key="form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, y: -20 }}
+          <div className="lg:col-span-7 rounded-2xl border border-surface-variant bg-white p-6 shadow-sm sm:p-10">
+            <h2 className="headline-lg mb-8 text-charcoal">Tell Us About Your Roof</h2>
+            <form className="space-y-5">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <label className="space-y-2 text-sm font-semibold text-charcoal">
+                  <span>Full Name</span>
+                  <input
+                    required
+                    autoComplete="name"
+                    name="name"
+                    type="text"
+                    placeholder="Your full name"
+                    className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
+                  />
+                </label>
+                <label className="space-y-2 text-sm font-semibold text-charcoal">
+                  <span>Phone Number</span>
+                  <input
+                    required
+                    autoComplete="tel"
+                    name="phone"
+                    type="tel"
+                    placeholder="Your phone number"
+                    className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
+                  />
+                </label>
+              </div>
+              <label className="block space-y-2 text-sm font-semibold text-charcoal">
+                <span>Email</span>
+                <input
+                  required
+                  autoComplete="email"
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block space-y-2 text-sm font-semibold text-charcoal">
+                <span>Property Address</span>
+                <input
+                  required
+                  autoComplete="street-address"
+                  name="address"
+                  type="text"
+                  placeholder="Street, city, state, ZIP"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block space-y-2 text-sm font-semibold text-charcoal">
+                <span>What's going on?</span>
+                <select
+                  required
+                  name="roofConcern"
+                  defaultValue=""
+                  className="w-full rounded-xl border border-surface-variant bg-white p-4 font-normal text-on-surface-variant outline-none transition-all focus:ring-2 focus:ring-primary/20 [&>option:not([disabled])]:text-charcoal"
                 >
-                  <h2 className="headline-lg text-charcoal mb-8">Book My Inspection</h2>
-                  <form className="space-y-6" onSubmit={handleSubmit}>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <motion.input 
-                        whileFocus={{ scale: 1.01 }}
-                        required type="text" placeholder="Full Name" className="w-full p-4 border border-surface-variant rounded-xl focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                      />
-                      <motion.input 
-                        whileFocus={{ scale: 1.01 }}
-                        required type="email" placeholder="Email Address" className="w-full p-4 border border-surface-variant rounded-xl focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                      />
-                    </div>
-                    <motion.input 
-                      whileFocus={{ scale: 1.01 }}
-                      required 
-                      type="text" 
-                      placeholder="Property Address" 
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      className="w-full p-4 border border-surface-variant rounded-xl focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                    />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <motion.input 
-                        whileFocus={{ scale: 1.01 }}
-                        required type="tel" placeholder="Phone Number" className="w-full p-4 border border-surface-variant rounded-xl focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
-                      />
-                      <motion.select 
-                        whileFocus={{ scale: 1.01 }}
-                        required defaultValue=""
-                        className="w-full p-4 border border-surface-variant rounded-xl bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all text-on-surface-variant [&>option:not([disabled])]:text-charcoal">
-                        <option value="" disabled hidden>What's your biggest need?</option>
-                        <option value="lower-bill">Lower My Electric Bill</option>
-                        <option value="roof-solar">New Roof With Solar</option>
-                        <option value="hvac-solar">HVAC Upgrade With Solar</option>
-                        <option value="business-solar">Solar for My Business</option>
-                      </motion.select>
-                    </div>
-                    <button 
-                      disabled={isSubmitting}
-                      type="submit"
-                      className="w-full bg-primary text-on-primary font-bold py-5 rounded-xl headline-md flex justify-center items-center gap-2 hover:bg-primary-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {isSubmitting ? 'Processing...' : (
-                        <>Start Solar Estimate <ArrowRight size={20} /></>
-                      )}
-                    </button>
-                  </form>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12"
-                >
-                  <div className="w-20 h-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle2 size={40} />
-                  </div>
-                  <h2 className="headline-lg text-charcoal mb-4">Request Received</h2>
-                  <p className="body-lg text-on-surface-variant max-w-md mx-auto mb-8">
-                    Your preliminary data has been sent to our engineering team. Aiden or a lead specialist will contact you within 24 hours to schedule your deep-dive assessment.
-                  </p>
-                  <button 
-                    onClick={() => setSubmitted(false)}
-                    className="text-primary font-bold hover:underline"
-                  >
-                    Submit another property
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  <option value="" disabled>Select a reason for your inspection</option>
+                  <option>Storm / hail / wind damage</option>
+                  <option>Leak</option>
+                  <option>Roof is getting old</option>
+                  <option>Buying or selling a home</option>
+                  <option>Just want a check-up</option>
+                </select>
+              </label>
+              <label className="block space-y-2 text-sm font-semibold text-charcoal">
+                <span>Preferred day and time</span>
+                <input
+                  required
+                  name="preferredTime"
+                  type="datetime-local"
+                  className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="block space-y-2 text-sm font-semibold text-charcoal">
+                <span>Anything else we should know? <span className="font-normal text-on-surface-variant">(optional)</span></span>
+                <textarea
+                  name="additionalDetails"
+                  rows={4}
+                  placeholder="Share any other details about your roof or inspection."
+                  className="w-full resize-y rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <button
+                type="button"
+                disabled
+                className="w-full cursor-not-allowed rounded-xl bg-primary/60 py-5 text-center text-lg font-bold text-white"
+              >
+                Book My Free Inspection
+              </button>
+              <p className="text-center text-sm leading-relaxed text-on-surface-variant">
+                Online booking is not connected yet. Please use the direct contact details to schedule your inspection.
+              </p>
+            </form>
           </div>
  
-          <motion.div 
-            className="lg:col-span-5 space-y-8"
+          <motion.aside 
+            className="lg:col-span-5 space-y-6"
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <div className="bg-primary text-white p-8 rounded-2xl">
-              <h3 className="headline-md mb-8">Direct Channels</h3>
-              <div className="space-y-6">
-                <motion.div className="flex items-center gap-4" whileHover={{ x: 5 }}>
-                  <div className="p-3 bg-white/10 rounded-full"><Phone size={20} /></div>
-                  <div><p className="label-caps opacity-60">Call In</p><p className="font-bold">(816) 500-7797</p></div>
-                </motion.div>
-                <motion.div className="flex items-center gap-4" whileHover={{ x: 5 }}>
-                  <div className="p-3 bg-white/10 rounded-full"><MessageSquare size={20} /></div>
-                  <div><p className="label-caps opacity-60">Text Direct</p><p className="font-bold">Text In</p></div>
-                </motion.div>
-              </div>
+            <div className="rounded-2xl bg-primary p-8 text-white">
+              <h2 className="headline-md mb-7">What to Expect</h2>
+              <ol className="space-y-6">
+                <li className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15"><Phone size={18} /></span>
+                  <p className="body-md"><strong>We confirm your appointment</strong><br />After you schedule by phone, we’ll confirm by call or text within 24 hours.</p>
+                </li>
+                <li className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15"><Camera size={18} /></span>
+                  <p className="body-md"><strong>We inspect and take photos</strong><br />Most inspections take about 45 minutes.</p>
+                </li>
+                <li className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15"><MessageCircle size={18} /></span>
+                  <p className="body-md"><strong>We walk you through what we find</strong><br />You’ll see the photos and get a straight answer about what your roof needs, if anything.</p>
+                </li>
+              </ol>
             </div>
-            <motion.div 
-              className="bg-white border border-surface-variant p-8 rounded-2xl flex gap-4"
-              whileHover={{ scale: 1.02 }}
-            >
-              <ShieldCheck className="text-primary" size={32} />
-              <div>
-                <h4 className="font-bold text-charcoal">Certified Legacy</h4>
-                <p className="body-md text-on-surface-variant">Every report is reviewed by a structural engineer before delivery.</p>
-              </div>
-            </motion.div>
-          </motion.div>
+            <div className="rounded-2xl border border-surface-variant bg-white p-7">
+              <h2 className="headline-md mb-3 text-charcoal">Prefer to call?</h2>
+              <p className="body-md mb-5 text-on-surface-variant">Talk with our team to schedule your free inspection.</p>
+              <a
+                href="tel:+18165007797"
+                className="inline-flex items-center gap-2 font-bold text-primary hover:text-primary-container"
+              >
+                <Phone size={18} />
+                (816) 500-7797
+              </a>
+            </div>
+          </motion.aside>
         </div>
+
+        <section className="mt-16 grid gap-10 rounded-2xl border border-surface-variant bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-2">
+          <div>
+            <span className="label-caps mb-3 block text-primary">A BETTER ROOFING EXPERIENCE</span>
+            <h2 className="headline-lg mb-6 text-charcoal">Why Homeowners Choose Teal Roofing</h2>
+            <ul className="space-y-4">
+              {[
+                '100% free inspection',
+                'Photo documentation of every issue',
+                "Honest answers, even when you don't need a new roof",
+                'Help with insurance claims',
+                'Local to Kansas City',
+              ].map((benefit) => (
+                <li key={benefit} className="flex items-start gap-3 text-on-surface-variant">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary-container text-primary">
+                    <Check size={15} />
+                  </span>
+                  <span>{benefit}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="headline-lg mb-6 text-charcoal">Common Questions</h2>
+            <div className="divide-y divide-surface-variant">
+              {[
+                {
+                  question: 'Is the inspection really free?',
+                  answer: "Yes. There's no cost and no obligation.",
+                },
+                {
+                  question: 'Do I need to be home?',
+                  answer: 'It helps so we can show you what we find, but we can work around your schedule.',
+                },
+                {
+                  question: 'What if I have storm damage?',
+                  answer: "We'll document it and help you through the insurance claim from start to finish.",
+                },
+              ].map((faq) => (
+                <details key={faq.question} className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-charcoal marker:hidden">
+                    {faq.question}
+                    <span className="text-xl text-primary transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="body-md pt-3 text-on-surface-variant">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
