@@ -67,7 +67,7 @@ export default function Home() {
               Roof Looking Rough? <span className="text-primary drop-shadow-sm">Call the Duck.</span>
             </h1>
             <p className="mb-10 max-w-2xl text-base font-medium leading-relaxed text-surface-dim opacity-90 md:text-xl">
-              Give us a call to schedule your free inspection. We proudly serve homeowners throughout Kansas and Missouri.
+              Give us a call to schedule your free roof check! We're proud to serve homeowners throughout the entire Kansas City metro area, on both sides of the state line.
             </p>
             <div className="flex items-center justify-center gap-3 sm:gap-5">
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
@@ -76,7 +76,7 @@ export default function Home() {
                     href="tel:475-270-8861"
                     className="inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-bold px-5 py-3 sm:px-8 sm:py-4 rounded-xl shadow-2xl text-center transition-all hover:bg-primary-container text-base sm:text-lg"
                   >
-                    Schedule Free Inspection
+                    Get My Free Roof Check
                     <img
                       src="/pics/image%20(2).png"
                       alt=""
