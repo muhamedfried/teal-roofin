@@ -10,6 +10,7 @@ import Programs from './pages/Programs';
 import About from './pages/About';
 import FreeReport from './pages/FreeReport';
 import Apply from './pages/Apply';
+import Contact from './pages/Contact';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/report" element={<FreeReport />} />
           <Route path="/apply" element={<Apply />} />
+          <Route path="/contact" element={<Contact />} />
         </Routes>
       </Layout>
     </Router>

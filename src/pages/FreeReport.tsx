@@ -1,33 +1,48 @@
-import { useState, useEffect } from 'react';
 import { Phone, Check, Camera, MessageCircle } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useSearchParams } from 'react-router-dom';
  
 export default function FreeReport() {
-  const [searchParams] = useSearchParams();
-  const [address, setAddress] = useState('');
- 
-  useEffect(() => {
-    const zip = searchParams.get('zip');
-    if (zip) {
-      setAddress(zip);
-    }
-  }, [searchParams]);
- 
   return (
     <div className="bg-surface-dim pt-32 pb-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <section className="mx-auto mb-14 max-w-3xl text-center">
-          <h1 className="display-lg text-charcoal mb-6">Book Your Free Roof Inspection</h1>
-          <p className="body-lg text-on-surface-variant">Find out exactly what's going on with your roof. No cost, no pressure.</p>
+          <h1 className="display-lg text-charcoal mb-6">Get Your Free Roof Check!</h1>
+          <p className="body-lg text-on-surface-variant">No long forms. Just shoot us a text, and we’ll take care of the rest.</p>
         </section>
  
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 rounded-2xl border border-surface-variant bg-white p-6 shadow-sm sm:p-10">
-            <h2 className="headline-lg mb-8 text-charcoal">Tell Us About Your Roof</h2>
-            <form className="space-y-5">
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <label className="space-y-2 text-sm font-semibold text-charcoal">
+            <a
+              href="sms:+18165007797?body=Hi%20Teal%20Roofing%2C%20I%27d%20like%20to%20get%20started%20with%20a%20free%20roof%20inspection."
+              className="mb-5 flex w-full items-center justify-center gap-3 rounded-full bg-charcoal px-6 py-4 text-center font-bold text-white transition-colors hover:bg-charcoal/85"
+            >
+              <MessageCircle size={20} />
+              Text Us to Get Started
+            </a>
+            <a
+              href="tel:+18165007797"
+              className="mb-8 flex w-full items-center justify-center gap-3 rounded-full border border-surface-variant px-6 py-4 text-center font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary"
+            >
+              <Phone size={19} />
+              Prefer to Call? (816) 500-7797
+            </a>
+            <div className="mb-8 border-t border-surface-variant pt-8 text-center">
+              <p className="body-md text-on-surface-variant">Or have us reach out to you.</p>
+            </div>
+            <form
+              className="space-y-5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const formData = new FormData(event.currentTarget);
+                const name = String(formData.get('name') ?? '');
+                const phone = String(formData.get('phone') ?? '');
+                const subject = encodeURIComponent('Free Roof Inspection Request');
+                const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}`);
+                window.location.href = `mailto:aiden@teal-roofing.com?subject=${subject}&body=${body}`;
+              }}
+            >
+              <div className="space-y-5">
+                <label className="block space-y-2 text-sm font-semibold text-charcoal">
                   <span>Full Name</span>
                   <input
                     required
@@ -38,7 +53,7 @@ export default function FreeReport() {
                     className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
-                <label className="space-y-2 text-sm font-semibold text-charcoal">
+                <label className="block space-y-2 text-sm font-semibold text-charcoal">
                   <span>Phone Number</span>
                   <input
                     required
@@ -50,73 +65,14 @@ export default function FreeReport() {
                   />
                 </label>
               </div>
-              <label className="block space-y-2 text-sm font-semibold text-charcoal">
-                <span>Email</span>
-                <input
-                  required
-                  autoComplete="email"
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
-                />
-              </label>
-              <label className="block space-y-2 text-sm font-semibold text-charcoal">
-                <span>Property Address</span>
-                <input
-                  required
-                  autoComplete="street-address"
-                  name="address"
-                  type="text"
-                  placeholder="Street, city, state, ZIP"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
-                />
-              </label>
-              <label className="block space-y-2 text-sm font-semibold text-charcoal">
-                <span>What's going on?</span>
-                <select
-                  required
-                  name="roofConcern"
-                  defaultValue=""
-                  className="w-full rounded-xl border border-surface-variant bg-white p-4 font-normal text-on-surface-variant outline-none transition-all focus:ring-2 focus:ring-primary/20 [&>option:not([disabled])]:text-charcoal"
-                >
-                  <option value="" disabled>Select a reason for your inspection</option>
-                  <option>Storm / hail / wind damage</option>
-                  <option>Leak</option>
-                  <option>Roof is getting old</option>
-                  <option>Buying or selling a home</option>
-                  <option>Just want a check-up</option>
-                </select>
-              </label>
-              <label className="block space-y-2 text-sm font-semibold text-charcoal">
-                <span>Preferred day and time</span>
-                <input
-                  required
-                  name="preferredTime"
-                  type="datetime-local"
-                  className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
-                />
-              </label>
-              <label className="block space-y-2 text-sm font-semibold text-charcoal">
-                <span>Anything else we should know? <span className="font-normal text-on-surface-variant">(optional)</span></span>
-                <textarea
-                  name="additionalDetails"
-                  rows={4}
-                  placeholder="Share any other details about your roof or inspection."
-                  className="w-full resize-y rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
-                />
-              </label>
               <button
-                type="button"
-                disabled
-                className="w-full cursor-not-allowed rounded-xl bg-primary/60 py-5 text-center text-lg font-bold text-white"
+                type="submit"
+                className="w-full rounded-xl bg-primary py-5 text-center text-lg font-bold text-white transition-colors hover:bg-primary-container"
               >
-                Book My Free Inspection
+                Have Teal Roofing Contact Me
               </button>
               <p className="text-center text-sm leading-relaxed text-on-surface-variant">
-                Online booking is not connected yet. Please use the direct contact details to schedule your inspection.
+                Submitting opens an email draft with your name and phone number.
               </p>
             </form>
           </div>

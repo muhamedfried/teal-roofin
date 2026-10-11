@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Phone, Sun } from 'lucide-react';
+import { CalendarDays, Sun } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function Navbar() {
@@ -13,10 +13,9 @@ export default function Navbar() {
 
   const navLinks = [
     { name: 'Home', href: '/' },
-    { name: 'Programs', href: '/programs' },
+    { name: 'Services', href: '/programs' },
     { name: 'About Us', href: '/about' },
-    { name: 'Apply', href: '/apply' },
-    { name: 'Book My Inspection', href: '/report' },
+    { name: 'Contact Us', href: '/contact' },
   ];
 
   return (
@@ -60,14 +59,14 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-4">
-          <a
-            href="tel:475-270-8861"
-            className="flex items-center gap-2 bg-primary text-on-primary px-5 py-2.5 rounded hover:bg-primary-container transition-all font-bold active:scale-95"
+          <Link
+            to="/report"
+            className="flex items-center gap-2 whitespace-nowrap rounded bg-primary px-3 py-2.5 text-sm font-bold text-on-primary transition-all hover:bg-primary-container active:scale-95 sm:px-5 sm:text-base"
             id="nav-cta"
           >
-            <Phone size={18} />
-            <span className="hidden sm:inline">+1 (816) 500-7797</span>
-          </a>
+            <CalendarDays size={18} />
+            <span>Schedule Free Inspection</span>
+          </Link>
         </div>
       </nav>
     </header>

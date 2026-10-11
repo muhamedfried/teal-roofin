@@ -1,4 +1,4 @@
-import { ShieldCheck, Target, Rocket, Award, History, Users, Heart, Quote, Zap } from 'lucide-react';
+import { ShieldCheck, Target, Rocket, History, Quote, MapPin, House, Handshake } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
@@ -25,14 +25,14 @@ export default function About() {
                   View Services
                 </Link>
               </motion.div>
-              <motion.a
-                href="tel:475-270-8861"
-                whileHover={{ scale: 1.05, backgroundColor: "rgba(14, 124, 123, 0.08)" }}
-                whileTap={{ scale: 0.95 }}
-                className="inline-block rounded border border-primary px-8 py-4 font-bold text-primary"
-              >
-                Book My Inspection
-              </motion.a>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Link
+                  to="/report"
+                  className="inline-block max-w-64 rounded border border-primary px-5 py-4 text-center text-sm font-bold leading-relaxed text-primary transition-colors hover:bg-primary/10"
+                >
+                  Schedule Free Inspection
+                </Link>
+              </motion.div>
             </div>
           </motion.div>
           <div className="relative">
@@ -68,17 +68,24 @@ export default function About() {
               transition={{ duration: 0.8 }}
             >
               <span className="label-caps text-primary mb-3 block">MEET THE FOUNDER</span>
-              <h2 className="headline-lg text-charcoal mb-5">Founded by Aiden Price</h2>
-              <div className="space-y-6 body-lg text-on-surface-variant">
+              <h2 className="headline-lg text-charcoal mb-3">Meet Aiden Price</h2>
+              <p className="mb-6 font-semibold italic text-primary">Local Roots. Real Experience. A Better Way to Roof.</p>
+              <div className="space-y-5 body-md leading-relaxed text-on-surface-variant">
                 <p>
-                  A Kansas City local, Aiden founded Teal Roofing to make getting a new roof simpler and more straightforward for homeowners across the area.
+                  Born out of a passion for helping homeowners, Teal Roofing was founded by Kansas City local Aiden Price with one simple mission: make roofing honest, straightforward, and stress-free.
                 </p>
                 <p>
-                  His approach is simple: give homeowners clear answers, fair pricing, and dependable follow-through from the first inspection to the final cleanup.
+                  With four years of experience in the roofing and solar industries, Aiden understands how overwhelming major home improvement projects can feel. From navigating storm damage to choosing the right materials, homeowners deserve clear answers and someone they can trust.
                 </p>
-                <div className="flex items-center gap-3 rounded-xl border border-surface-variant bg-surface-dim p-4">
-                  <ShieldCheck className="shrink-0 text-primary" size={28} />
-                  <p className="body-md font-semibold text-charcoal">
+                <p>
+                  That's why he started Teal Roofing—a locally owned company built around honest inspections, quality workmanship, fair pricing, and treating every home like it's our own.
+                </p>
+                <p className="rounded-xl border border-primary/15 bg-surface-dim p-5 font-semibold text-charcoal">
+                  <span className="text-primary">Our promise is simple:</span> We'll tell you what your roof actually needs, explain your options, and stand behind the work we do.
+                </p>
+                <div className="flex items-center gap-3 rounded-xl border border-surface-variant bg-white p-4">
+                  <ShieldCheck className="shrink-0 text-primary" size={24} />
+                  <p className="text-sm font-semibold text-charcoal">
                     Licensed and insured in Kansas and Missouri.
                   </p>
                 </div>
@@ -102,35 +109,54 @@ export default function About() {
       </section>
 
       <section className="bg-surface-dim py-16" aria-labelledby="reviews-heading">
-        <div className="mx-auto max-w-4xl px-8 text-center">
+        <div className="mx-auto max-w-7xl px-8">
           <span className="label-caps mb-3 block text-primary">HOMEOWNER EXPERIENCES</span>
-          <h2 id="reviews-heading" className="headline-lg mb-4 text-charcoal">What Homeowners Say</h2>
-          <p className="body-md text-on-surface-variant">
-            We’re looking forward to sharing feedback from our first Teal Roofing customers here.
-          </p>
+          <h2 id="reviews-heading" className="headline-lg mb-8 text-charcoal">What Homeowners Say</h2>
+          <div className="grid gap-6 md:grid-cols-2">
+            {[
+              { name: 'Sarah J.', text: 'The team was professional, showed us pictures of everything they found, and explained our options without any pressure. It was refreshing to work with a company that genuinely puts homeowners first.' },
+              { name: 'Michael D.', text: "After a big hailstorm, we weren't sure if our roof had damage. Aiden made the whole process easy to understand, answered all our questions, and kept us informed every step of the way." },
+            ].map((review, idx) => (
+              <motion.blockquote
+                key={review.name}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.12 }}
+                className="flex h-full flex-col rounded-2xl border border-surface-variant bg-white p-7 shadow-sm"
+              >
+                <Quote size={24} className="mb-4 text-primary" aria-hidden="true" />
+                <p className="body-md flex-1 italic text-on-surface-variant">{review.text}</p>
+                <footer className="mt-5 border-t border-surface-variant pt-4 font-bold text-charcoal">— {review.name}</footer>
+              </motion.blockquote>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="py-24 bg-primary text-white">
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+      <section className="bg-white py-20 md:py-24" aria-label="What sets Teal Roofing apart">
+        <div className="mx-auto max-w-7xl px-8">
+          <div className="grid grid-cols-2 overflow-hidden rounded-2xl bg-primary text-center text-white lg:grid-cols-4">
           {[
-            { icon: Zap, val: '1.2M+', label: 'KWh Generated' },
-            { icon: Heart, val: '850t', label: 'Carbon Offset' },
-            { icon: Users, val: '450+', label: 'Homes Reimagined' },
-            { icon: Award, val: '4.9/5', label: 'Satisfaction' },
-          ].map((stat, idx) => (
-            <motion.div 
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
+            { title: 'Locally Owned', subtitle: 'Kansas City Proud', Icon: MapPin },
+            { title: 'Honest Service', subtitle: 'No-Pressure Guidance', Icon: ShieldCheck },
+            { title: 'Quality First', subtitle: 'Built to Last', Icon: House },
+            { title: 'Here to Help', subtitle: 'From Start to Finish', Icon: Handshake },
+          ].map(({ title, subtitle, Icon }, idx) => (
+            <motion.div
+              key={title}
+              className="flex flex-col items-center px-4 py-8 sm:px-6 sm:py-10"
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1 }}
             >
-              <stat.icon size={40} className="mx-auto mb-6 text-secondary-container" />
-              <p className="text-4xl font-black mb-2">{stat.val}</p>
-              <p className="label-caps text-white/70">{stat.label}</p>
+              <Icon size={32} strokeWidth={2} className="mb-5 text-white" aria-hidden="true" />
+              <h2 className="mb-3 text-lg font-bold sm:text-xl md:text-2xl">{title}</h2>
+              <p className="text-sm tracking-wide text-white/80 sm:text-base">{subtitle}</p>
             </motion.div>
           ))}
+          </div>
         </div>
       </section>
 
@@ -160,9 +186,9 @@ export default function About() {
                     From inspection through cleanup, we take care with the details that help make a roof you can feel good about.
                   </p>
                </div>
-               <a href="tel:475-270-8861" className="flex items-center gap-2 text-primary font-bold transition-all group-hover:gap-3">
+               <Link to="/report" className="flex items-center gap-2 text-primary font-bold transition-all group-hover:gap-3">
                   Book a Free Inspection <Rocket size={18} />
-               </a>
+               </Link>
             </motion.div>
             
             <motion.div 
@@ -228,9 +254,9 @@ export default function About() {
       <section className="py-24 bg-white border-t border-surface-variant">
         <div className="max-w-7xl mx-auto px-8 text-center">
            <h2 className="display-lg text-charcoal mb-8 px-4">Ready to upgrade your home's legacy?</h2>
-           <a href="tel:475-270-8861" className="inline-block bg-primary text-on-primary font-bold px-12 py-5 rounded-2xl shadow-2xl hover:scale-105 active:scale-95 transition-all headline-md hover:bg-primary-container">
-              Book My Inspection
-           </a>
+           <Link to="/report" className="inline-block max-w-sm bg-primary text-on-primary font-bold px-8 py-5 rounded-2xl shadow-2xl hover:scale-105 active:scale-95 transition-all text-base leading-relaxed hover:bg-primary-container">
+              Schedule Free Inspection
+           </Link>
         </div>
       </section>
     </div>

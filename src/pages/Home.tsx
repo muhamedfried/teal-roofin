@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, CheckCircle2, Star, ShieldCheck, Zap, Leaf, Building2, MapPin, Check } from 'lucide-react';
+import { ArrowRight, Quote, ShieldCheck, Zap, Camera, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { MapContainer, TileLayer, GeoJSON, CircleMarker, Tooltip } from 'react-leaflet';
@@ -67,23 +67,23 @@ export default function Home() {
               Roof Looking Rough? <span className="text-primary drop-shadow-sm">Call the Duck.</span>
             </h1>
             <p className="mb-10 max-w-2xl text-base font-medium leading-relaxed text-surface-dim opacity-90 md:text-xl">
-              Give us a call to schedule your free roof check! We're proud to serve homeowners throughout the entire Kansas City metro area, on both sides of the state line.
+              Give us a call to schedule your free inspection. We proudly serve homeowners throughout Kansas and Missouri.
             </p>
-            <div className="flex items-center justify-center gap-3 sm:gap-5">
+            <div className="flex flex-col items-center gap-3 sm:gap-4">
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <a
-                    href="tel:475-270-8861"
+                  <Link
+                    to="/report"
                     className="inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-bold px-5 py-3 sm:px-8 sm:py-4 rounded-xl shadow-2xl text-center transition-all hover:bg-primary-container text-base sm:text-lg"
                   >
-                    Get My Free Roof Check
+                    Schedule Free Inspection
                     <img
                       src="/pics/image%20(2).png"
                       alt=""
                       aria-hidden="true"
                       className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12"
                     />
-                  </a>
+                  </Link>
                 </motion.div>
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Link
@@ -94,6 +94,9 @@ export default function Home() {
                   </Link>
                 </motion.div>
               </div>
+              <p className="max-w-xl text-center text-sm font-medium text-white/90">
+                20-minute roof inspection + photo report. No cost, no pressure.
+              </p>
             </div>
           </motion.div>
         </div>
@@ -108,8 +111,8 @@ export default function Home() {
             exit={{ opacity: 0, y: 100 }}
             className="fixed bottom-8 right-8 z-50"
           >
-            <a
-              href="tel:475-270-8861"
+            <Link
+              to="/report"
               className="flex items-center gap-3 bg-primary text-on-primary font-bold px-6 py-4 rounded-full shadow-2xl hover:scale-105 transition-transform active:scale-95 group"
             >
               <img
@@ -118,26 +121,25 @@ export default function Home() {
                 aria-hidden="true"
                 className="h-9 w-9 shrink-0 object-contain transition-transform group-hover:-rotate-6 group-hover:scale-110"
               />
-              <span>Book My Inspection</span>
+              <span>Schedule Free Inspection</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </a>
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Mission Section */}
-      <section className="py-16 bg-white" id="mission">
-        <div className="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-2 items-center gap-16">
+      <section className="bg-white py-20 md:py-24" id="mission">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-16 px-8 md:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <span className="label-caps text-primary mb-4 block">OUR MISSION</span>
-            {/* <h2 className="text-3xl md:text-4xl font-bold text-charcoal mb-6">Lower Bills. Better Homes. For Everyone.</h2> */}
-            <p className="body-lg text-on-surface-variant leading-relaxed">
-             Teal Roofing exists to give Kansas City homeowners a roof they can trust and a process they don't have to worry about. We tell people the truth about their roof, explain their options plainly, and stand with them through every step, insurance claims included. Every job is done right the first time, and we treat every home like it's our own.
+            <span className="label-caps mb-4 block text-primary">OUR MISSION</span>
+            <p className="body-lg leading-relaxed text-on-surface-variant">
+              Teal Roofing exists to give Kansas City homeowners a roof they can trust and a process they don't have to worry about. We tell people the truth about their roof, explain their options plainly, and stand with them through every step, insurance claims included. Every job is done right the first time, and we treat every home like it's our own.
             </p>
           </motion.div>
 
@@ -148,28 +150,14 @@ export default function Home() {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            {/* <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="bg-surface-dim p-8 rounded-xl flex flex-col items-center text-center border border-surface-variant"
-            >
-              <span className="text-4xl font-bold text-charcoal mb-2">15k+</span>
-              <span className="label-caps text-primary">Tons CO2 Saved</span>
-            </motion.div>
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="bg-surface-dim p-8 rounded-xl flex flex-col items-center text-center border border-surface-variant"
-            >
-              <span className="text-4xl font-bold text-charcoal mb-2">2.4k</span>
-              <span className="label-caps text-primary">Homes Modernized</span>
-            </motion.div> */}
-            <div className="col-span-2 bg-primary p-6 rounded-xl flex items-center justify-center gap-4 text-white">
-              <motion.div animate={{ rotate: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 3 }}>
-                <Leaf size={32} className="text-secondary-container" />
+            <div className="col-span-2 flex items-center justify-center gap-4 rounded-xl bg-primary p-6 text-white">
+              <motion.div whileHover={{ scale: 1.12, rotate: -6 }} transition={{ duration: 0.2 }}>
+                <Camera size={32} className="text-secondary-container" />
               </motion.div>
-              <span className="headline-md">Industry Leading Efficiency</span>
+              <span className="headline-md">Honest Roof Reports with Photos</span>
               <img
                 src="/pics/teal_solo_-removebg-preview.png"
-                alt="SF Construction duck mascot giving a thumbs-up"
+                alt="Teal Roofing duck mascot giving a thumbs-up"
                 loading="lazy"
                 className="h-14 w-14 shrink-0 object-contain"
               />
@@ -179,7 +167,7 @@ export default function Home() {
       </section>
 
       {/* Simplified Process */}
-      <section className="py-20 bg-white" id="process">
+      <section className="bg-white py-20 md:py-24" id="process">
         <div className="max-w-7xl mx-auto px-8">
           <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <motion.div
@@ -249,7 +237,7 @@ export default function Home() {
       </section>
 
       {/* Testimonials and Social Proof */}
-      <section className="py-16 bg-surface-dim" id="proof">
+      <section className="bg-surface-dim py-20 md:py-24" id="proof">
         <div className="max-w-7xl mx-auto px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 items-center">
             <div>
@@ -274,19 +262,17 @@ export default function Home() {
 
             <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
               {[
-                { name: 'Sarah J.', loc: 'New Haven CT', text: 'SF Construction handled everything. From the initial HVAC inspection to the final solar tile, the communication was flawless.' },
-                { name: 'Michael D.', loc: 'San Jose CA', text: 'The $0 down program was actually true. I thought there was a catch, but the team walked me through every incentive.' },
-              ].map((t) => (
+                { name: 'Sarah J.', text: 'The team was professional, showed us pictures of everything they found, and explained our options without any pressure. It was refreshing to work with a company that genuinely puts homeowners first.' },
+                { name: 'Michael D.', text: "After a big hailstorm, we weren't sure if our roof had damage. Aiden made the whole process easy to understand, answered all our questions, and kept us informed every step of the way." },
+              ].map((review) => (
                 <motion.div
-                  key={t.name}
+                  key={review.name}
                   whileHover={{ scale: 1.02 }}
-                  className="bg-white p-8 rounded-xl shadow-sm border border-surface-variant"
+                  className="flex h-full flex-col rounded-xl border border-surface-variant bg-white p-8 shadow-sm"
                 >
-                  <div className="flex text-tertiary mb-4 gap-1">
-                    {[...Array(5)].map((_, i) => <Star key={i} size={16} fill="currentColor" />)}
-                  </div>
-                  <p className="body-md italic mb-6 text-on-surface-variant">"{t.text}"</p>
-                  <div className="font-bold text-charcoal">— {t.name}, {t.loc}</div>
+                  <Quote size={24} className="mb-4 text-primary" aria-hidden="true" />
+                  <blockquote className="body-md flex-1 italic text-on-surface-variant">{review.text}</blockquote>
+                  <footer className="mt-6 border-t border-surface-variant pt-4 font-bold text-charcoal">— {review.name}</footer>
                 </motion.div>
               ))}
             </div>
@@ -295,7 +281,7 @@ export default function Home() {
       </section>
 
       {/* Regional Coverage Map Section */}
-      <section className="bg-white py-16" id="coverage">
+      <section className="bg-white py-20 md:py-24" id="coverage">
         <div className="max-w-7xl mx-auto px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -413,7 +399,7 @@ export default function Home() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-16 bg-background">
+      <section className="bg-background py-20 md:py-24">
         <div className="max-w-7xl mx-auto px-8">
           <motion.div
             className="bg-white rounded-3xl p-10 shadow-xl border border-surface-variant flex flex-col items-center text-center"
@@ -422,19 +408,19 @@ export default function Home() {
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100 }}
           >
-            <h2 className="text-3xl md:text-5xl font-bold text-charcoal mb-6">You Deserve a Free Roof Check!?</h2>
+            <h2 className="text-3xl md:text-5xl font-bold text-charcoal mb-6">You Deserve a Free Roof Check!</h2>
             <p className="body-lg text-on-surface-variant mb-10 max-w-xl">
               Not sure what condition your roof is in? We're here to help! Proudly serving homeowners throughout the Kansas City metro on both sides of the state line.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 w-full max-w-lg justify-center">
-              <motion.a
-                href="tel:475-270-8861"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="bg-primary text-on-primary font-bold px-10 py-4 rounded-lg shadow-lg whitespace-nowrap hover:bg-primary-container transition-colors"
-              >
-                Book My Inspection
-              </motion.a>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Link
+                  to="/report"
+                  className="block max-w-xs bg-primary text-on-primary font-bold px-6 py-4 rounded-lg shadow-lg hover:bg-primary-container transition-colors text-sm leading-relaxed"
+                >
+                  Schedule Free Inspection
+                </Link>
+              </motion.div>
             </div>
 
           </motion.div>
