@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Droplets, House, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Droplets, House } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
@@ -31,7 +31,7 @@ export default function Programs() {
           >
             <div className="relative">
               <img
-                src="https://images.unsplash.com/photo-1620052581237-5d36667be337?q=80&w=2072&auto=format&fit=crop"
+                src="https://images.unsplash.com/photo-1635424824849-1b09bdcc55b1?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
                 alt="Recently installed residential roof"
                 className="aspect-[4/3] h-full w-full object-cover"
               />
@@ -105,23 +105,29 @@ export default function Programs() {
           </div>
 
           <motion.div
-            className="relative flex min-h-[360px] flex-col items-center justify-center overflow-hidden rounded-3xl bg-primary p-10 text-center text-white shadow-xl"
+            className="relative min-h-[360px] overflow-hidden rounded-3xl shadow-xl"
             initial={{ opacity: 0, x: 25 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="relative z-10 flex flex-col items-center pb-12">
-              <ShieldCheck size={64} strokeWidth={1.5} aria-hidden="true" />
-              <p className="mt-6 max-w-sm text-2xl font-bold">Honest inspections. Quality work.</p>
-              <p className="mt-3 max-w-sm text-white/80">We show you what we find and help you understand your options.</p>
+            <img
+              src="https://images.unsplash.com/photo-1643509867448-57001e0c333d?q=80&w=1200&auto=format&fit=crop"
+              alt="Residential roof shingles showing a home's protective roofing"
+              loading="lazy"
+              className="absolute inset-0 h-full min-h-[360px] w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-charcoal/70 via-transparent to-transparent" />
+            <div className="absolute bottom-5 left-5 z-10 max-w-[70%] rounded-xl bg-white/95 p-4 shadow-lg">
+              <p className="font-bold text-charcoal">Honest inspections. Quality work.</p>
+              <p className="mt-1 text-sm text-on-surface-variant">We show you what we find and explain your options.</p>
             </div>
             <img
               src="/pics/inespect-Photoroom.png"
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="absolute bottom-0 right-1 h-28 w-28 object-contain drop-shadow-lg sm:bottom-2 sm:right-3 sm:h-36 sm:w-36"
+              className="absolute bottom-0 right-0 z-10 h-36 w-36 object-contain drop-shadow-lg sm:h-44 sm:w-44"
             />
           </motion.div>
         </div>

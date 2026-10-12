@@ -65,7 +65,7 @@ export default function Navbar() {
             id="nav-cta"
           >
             <CalendarDays size={18} />
-            <span>Schedule Free Inspection</span>
+            <span>Schedule My Free Roof Check</span>
           </Link>
         </div>
       </nav>

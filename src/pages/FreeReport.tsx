@@ -17,7 +17,7 @@ export default function FreeReport() {
               className="mb-5 flex w-full items-center justify-center gap-3 rounded-full bg-charcoal px-6 py-4 text-center font-bold text-white transition-colors hover:bg-charcoal/85"
             >
               <MessageCircle size={20} />
-              Text Us to Get Started
+              Prefer to Text
             </a>
             <a
               href="tel:+18165007797"
@@ -71,9 +71,9 @@ export default function FreeReport() {
               >
                 Have Teal Roofing Contact Me
               </button>
-              <p className="text-center text-sm leading-relaxed text-on-surface-variant">
+              {/* <p className="text-center text-sm leading-relaxed text-on-surface-variant">
                 Submitting opens an email draft with your name and phone number.
-              </p>
+              </p> */}
             </form>
           </div>
  
@@ -99,17 +99,6 @@ export default function FreeReport() {
                   <p className="body-md"><strong>We walk you through what we find</strong><br />You’ll see the photos and get a straight answer about what your roof needs, if anything.</p>
                 </li>
               </ol>
-            </div>
-            <div className="rounded-2xl border border-surface-variant bg-white p-7">
-              <h2 className="headline-md mb-3 text-charcoal">Prefer to call?</h2>
-              <p className="body-md mb-5 text-on-surface-variant">Talk with our team to schedule your free inspection.</p>
-              <a
-                href="tel:+18165007797"
-                className="inline-flex items-center gap-2 font-bold text-primary hover:text-primary-container"
-              >
-                <Phone size={18} />
-                (816) 500-7797
-              </a>
             </div>
           </motion.aside>
         </div>

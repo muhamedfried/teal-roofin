@@ -30,7 +30,7 @@ export default function About() {
                   to="/report"
                   className="inline-block max-w-64 rounded border border-primary px-5 py-4 text-center text-sm font-bold leading-relaxed text-primary transition-colors hover:bg-primary/10"
                 >
-                  Schedule Free Inspection
+                  Schedule My Free Roof Check
                 </Link>
               </motion.div>
             </div>
@@ -255,7 +255,7 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-8 text-center">
            <h2 className="display-lg text-charcoal mb-8 px-4">Ready to upgrade your home's legacy?</h2>
            <Link to="/report" className="inline-block max-w-sm bg-primary text-on-primary font-bold px-8 py-5 rounded-2xl shadow-2xl hover:scale-105 active:scale-95 transition-all text-base leading-relaxed hover:bg-primary-container">
-              Schedule Free Inspection
+              Schedule My Free Roof Check
            </Link>
         </div>
       </section>

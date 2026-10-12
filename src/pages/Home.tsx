@@ -1,9 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
-import { ArrowRight, Quote, ShieldCheck, Zap, Camera, Check } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Quote, ShieldCheck, Zap, Camera, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { MapContainer, TileLayer, GeoJSON, CircleMarker, Tooltip } from 'react-leaflet';
-import L from 'leaflet';
+import { MapContainer, GeoJSON } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import '../leaflet-overrides.css';
 
@@ -14,10 +13,45 @@ const coverageColors = {
   hover: '#C9A227',
   hoverOutline: '#a8871f',
 };
+const serviceAreas = [
+  {
+    name: 'Missouri',
+    abbreviation: 'MO',
+    cities: [
+      'Kansas City', 'Independence', "Lee's Summit", 'Blue Springs', 'Raytown', 'Grandview',
+      'Belton', 'Raymore', 'Liberty', 'Gladstone', 'North Kansas City', 'Parkville',
+      'Riverside', 'Platte City', 'Kearney', 'Smithville', 'Grain Valley', 'Oak Grove', 'Peculiar',
+    ],
+  },
+  {
+    name: 'Kansas',
+    abbreviation: 'KS',
+    cities: [
+      'Overland Park', 'Olathe', 'Lenexa', 'Shawnee', 'Leawood', 'Prairie Village',
+      'Mission', 'Merriam', 'Kansas City, KS', 'Gardner', 'Spring Hill', 'Bonner Springs',
+      'De Soto', 'Lansing', 'Basehor', 'Leavenworth', 'Tonganoxie',
+    ],
+  },
+];
+const roofPhotos = [
+  {
+    src: 'https://images.unsplash.com/photo-1635424709845-3a85ad5e1f5e?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    alt: 'Residential roof shingles',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1633759593085-1eaeb724fc88?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    alt: 'Roofing work on a home',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1632759145351-1d592919f522?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    alt: 'Completed residential roofing project',
+  },
+];
 
 export default function Home() {
   const [showSticky, setShowSticky] = useState(false);
   const [geoData, setGeoData] = useState<any>(null);
+  const [activeRoofPhoto, setActiveRoofPhoto] = useState(0);
 
   useEffect(() => {
     fetch('https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json')
@@ -76,7 +110,7 @@ export default function Home() {
                     to="/report"
                     className="inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-bold px-5 py-3 sm:px-8 sm:py-4 rounded-xl shadow-2xl text-center transition-all hover:bg-primary-container text-base sm:text-lg"
                   >
-                    Schedule Free Inspection
+                    Schedule My Free Roof Check
                     <img
                       src="/pics/image%20(2).png"
                       alt=""
@@ -121,7 +155,7 @@ export default function Home() {
                 aria-hidden="true"
                 className="h-9 w-9 shrink-0 object-contain transition-transform group-hover:-rotate-6 group-hover:scale-110"
               />
-              <span>Schedule Free Inspection</span>
+              <span>Schedule My Free Roof Check</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </motion.div>
@@ -161,6 +195,54 @@ export default function Home() {
                 loading="lazy"
                 className="h-14 w-14 shrink-0 object-contain"
               />
+            </div>
+            <div className="col-span-2">
+              <div className="relative overflow-hidden rounded-2xl shadow-lg">
+                {roofPhotos.map((photo, index) => (
+                  <img
+                    key={photo.src}
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    className={`h-56 w-full object-cover transition-opacity duration-500 sm:h-64 ${
+                      index === activeRoofPhoto ? 'block opacity-100' : 'hidden opacity-0'
+                    }`}
+                  />
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setActiveRoofPhoto((activeRoofPhoto - 1 + roofPhotos.length) % roofPhotos.length)}
+                  aria-label="Show previous roof photo"
+                  className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-charcoal shadow transition-colors hover:bg-white"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveRoofPhoto((activeRoofPhoto + 1) % roofPhotos.length)}
+                  aria-label="Show next roof photo"
+                  className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-charcoal shadow transition-colors hover:bg-white"
+                >
+                  <ChevronRight size={22} />
+                </button>
+                <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-2">
+                  {roofPhotos.map((photo, index) => (
+                    <button
+                      key={photo.src}
+                      type="button"
+                      onClick={() => setActiveRoofPhoto(index)}
+                      aria-label={`Show roof photo ${index + 1}`}
+                      aria-pressed={index === activeRoofPhoto}
+                      className={`h-2.5 rounded-full transition-all ${
+                        index === activeRoofPhoto ? 'w-7 bg-white' : 'w-2.5 bg-white/65 hover:bg-white'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+              <p className="mt-3 text-center text-xs font-medium text-on-surface-variant">
+                Roof details, clearly documented with photos.
+              </p>
             </div>
           </motion.div>
         </div>
@@ -346,26 +428,6 @@ export default function Home() {
                 />
               )}
 
-              {/* Pulsing Service Hubs */}
-              {[
-                { name: 'Kansas City Hub', pos: [39.1142, -94.6275] as L.LatLngExpression },
-                { name: 'Missouri Hub', pos: [38.627, -90.1994] as L.LatLngExpression },
-              ].map((hub) => (
-                <CircleMarker 
-                  key={hub.name}
-                  center={hub.pos}
-                  radius={8}
-                  pathOptions={{
-                    color: '#C9A227',
-                    fillColor: '#C9A227',
-                    fillOpacity: 1,
-                    weight: 2,
-                    className: 'pulsing-marker'
-                  }}
-                >
-                  <Tooltip sticky className="custom-tooltip">{hub.name}</Tooltip>
-                </CircleMarker>
-              ))}
             </MapContainer>
             
             {/* Subtle Glow */}
@@ -374,24 +436,31 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 max-w-2xl mx-auto">
-            {[
-              { abbr: 'KS', name: 'Kansas' },
-              { abbr: 'MO', name: 'Missouri' },
-            ].map((state) => (
+          <div className="grid grid-cols-1 gap-6 text-left lg:grid-cols-2">
+            {serviceAreas.map((state) => (
               <motion.div
-                key={state.abbr}
-                whileHover={{
-                  y: -5,
-                  backgroundColor: "rgba(201, 162, 39, 0.16)",
-                  borderColor: coverageColors.hover,
-                  boxShadow: "0 12px 24px rgba(168, 135, 31, 0.18)",
-                }}
-                transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-                className="group bg-white p-6 rounded-2xl border border-surface-variant shadow-sm flex flex-col items-start text-left transition-colors"
+                key={state.abbreviation}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="rounded-2xl border border-surface-variant bg-surface-dim p-6 shadow-sm sm:p-8"
               >
-                <span className="text-[10px] font-black text-primary uppercase tracking-widest mb-1 transition-colors group-hover:text-charcoal">{state.abbr}</span>
-                <span className="text-sm font-bold text-charcoal">{state.name}</span>
+                <div className="mb-5 flex items-center gap-3 border-b border-surface-variant pb-4">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-sm font-extrabold text-white">
+                    {state.abbreviation}
+                  </span>
+                  <h3 className="text-xl font-bold text-charcoal">{state.name}</h3>
+                </div>
+                <ul className="flex flex-wrap gap-2" aria-label={`${state.name} service cities`}>
+                  {state.cities.map((city) => (
+                    <li
+                      key={city}
+                      className="rounded-full border border-surface-variant bg-white px-3 py-1.5 text-sm font-medium text-on-surface-variant"
+                    >
+                      {city}
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
             ))}
           </div>
@@ -418,7 +487,7 @@ export default function Home() {
                   to="/report"
                   className="block max-w-xs bg-primary text-on-primary font-bold px-6 py-4 rounded-lg shadow-lg hover:bg-primary-container transition-colors text-sm leading-relaxed"
                 >
-                  Schedule Free Inspection
+                  Schedule My Free Roof Check
                 </Link>
               </motion.div>
             </div>
