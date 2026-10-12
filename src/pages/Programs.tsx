@@ -53,7 +53,7 @@ export default function Programs() {
             <span className="label-caps mb-4 block text-primary">Our Services</span>
             <h1 className="display-lg mb-6 text-charcoal">Protect Your Property. Power Your Future.</h1>
             <p className="body-lg mb-6 text-on-surface-variant">
-              At Teal Roofing, we believe taking care of your property should be simple. 's why we offer quality residential roof replacements, dependable gutter systems, and solar solutions for both homes and businesses—all under one roof.
+              At Teal Roofing, we believe taking care of your property should be simple. That's why we offer quality residential roof replacements, dependable gutter systems, and solar solutions for both homes and businesses—all under one roof.
             </p>
             <p className="body-md mb-8 text-on-surface-variant">
               Locally based in Parkville, Missouri, we're proud to serve homeowners and businesses throughout the Greater Kansas City metro, on both sides of the state line.
