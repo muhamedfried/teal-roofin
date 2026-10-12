@@ -31,7 +31,7 @@ export default function Programs() {
           >
             <div className="relative">
               <img
-                src="https://images.unsplash.com/photo-1635424824849-1b09bdcc55b1?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                src="https://images.unsplash.com/photo-1635424709845-3a85ad5e1f5e?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
                 alt="Recently installed residential roof"
                 className="aspect-[4/3] h-full w-full object-cover"
               />
