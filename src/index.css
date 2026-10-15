@@ -61,3 +61,27 @@
     @apply font-body text-xs font-semibold uppercase tracking-widest;
   }
 }
+
+@layer components {
+  .legal-policy-content {
+    @apply space-y-8 text-base leading-relaxed text-on-surface-variant;
+  }
+  .legal-policy-content section {
+    @apply space-y-3;
+  }
+  .legal-policy-content h2 {
+    @apply border-b border-surface-variant pb-2 text-xl font-bold text-charcoal;
+  }
+  .legal-policy-content h3 {
+    @apply pt-2 text-base font-bold text-charcoal;
+  }
+  .legal-policy-content strong {
+    @apply text-charcoal;
+  }
+  .legal-policy-content ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  .legal-policy-content a {
+    @apply font-semibold text-primary underline underline-offset-2 hover:text-primary-container;
+  }
+}

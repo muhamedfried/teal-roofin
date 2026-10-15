@@ -35,16 +35,32 @@ const serviceAreas = [
 ];
 const roofPhotos = [
   {
-    src: 'https://images.unsplash.com/photo-1635424709845-3a85ad5e1f5e?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-    alt: 'Residential roof shingles',
+    src: '/pics/img1.webp',
+    alt: 'Close-up of asphalt shingles and flashing around a brick chimney',
   },
   {
-    src: 'https://images.unsplash.com/photo-1633759593085-1eaeb724fc88?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-    alt: 'Roofing work on a home',
+    src: '/pics/img2.webp',
+    alt: 'Completed shingle roof on a yellow two-story home',
   },
   {
-    src: 'https://images.unsplash.com/photo-1632759145351-1d592919f522?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
-    alt: 'Completed residential roofing project',
+    src: '/pics/img3.webp',
+    alt: 'Roofing crew installing shingles on a home',
+  },
+  {
+    src: '/pics/img4.webp',
+    alt: 'Close-up of roof shingles and a roof ventilation turbine',
+  },
+  {
+    src: '/pics/img5.webp',
+    alt: 'Roofing crew working on a house roof',
+  },
+  {
+    src: '/pics/img6.webp',
+    alt: 'Aerial view of a completed gray shingle roof',
+  },
+  {
+    src: '/pics/img7.webp',
+    alt: 'Aerial view of a completed dark shingle roof',
   },
 ];
 
@@ -241,7 +257,7 @@ export default function Home() {
                 </div>
               </div>
               <p className="mt-3 text-center text-xs font-medium text-on-surface-variant">
-                Roof details, clearly documented with photos.
+                Real roof details, repairs, and finished projects—clearly documented with photos.
               </p>
             </div>
           </motion.div>

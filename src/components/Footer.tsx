@@ -71,8 +71,8 @@ export default function Footer() {
           <nav aria-label="Legal">
             <h2 className="mb-4 font-bold text-charcoal">Legal</h2>
             <ul className="space-y-2 text-on-surface-variant body-md">
-              <li><Link to="#" className="transition-colors hover:text-primary">Privacy Policy</Link></li>
-              <li><Link to="#" className="transition-colors hover:text-primary">Terms of Service</Link></li>
+              <li><Link to="/privacy-policy" className="transition-colors hover:text-primary">Privacy Policy</Link></li>
+              <li><Link to="/terms-of-service" className="transition-colors hover:text-primary">Terms of Service</Link></li>
             </ul>
           </nav>
         </div>
