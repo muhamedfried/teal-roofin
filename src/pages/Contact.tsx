@@ -36,7 +36,8 @@ export default function Contact() {
                   <MapPin size={22} aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block font-bold leading-6 text-charcoal">Based in Parkville, MO</span>
+                  <span className="block font-bold leading-6 text-charcoal">6706 NW Lawson Ln</span>
+                  <span className="body-md mt-1 block leading-6 text-on-surface-variant">Parkville, MO 64152</span>
                   <span className="body-md mt-1 block leading-6 text-on-surface-variant">Serving Greater Kansas City across Kansas and Missouri.</span>
                 </span>
               </div>

@@ -60,7 +60,7 @@ export default function Footer() {
               </li>
               <li className="inline-flex items-start gap-2">
                 <MapPin size={17} className="mt-1 shrink-0" aria-hidden="true" />
-                Parkville, Missouri
+                6706 NW Lawson Ln, Parkville, MO 64152
               </li>
               <li className="pt-1 text-sm">
                 Serving the Greater Kansas City Metro, including Kansas &amp; Missouri.
