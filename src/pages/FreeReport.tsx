@@ -1,7 +1,12 @@
 import { Phone, Check, Camera, MessageCircle } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useState } from 'react';
  
 export default function FreeReport() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionStatus, setSubmissionStatus] = useState<'success' | null>(null);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+
   return (
     <div className="bg-surface-dim pt-32 pb-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
@@ -31,14 +36,45 @@ export default function FreeReport() {
             </div>
             <form
               className="space-y-5"
-              onSubmit={(event) => {
+              onSubmit={async (event) => {
                 event.preventDefault();
-                const formData = new FormData(event.currentTarget);
-                const name = String(formData.get('name') ?? '');
-                const phone = String(formData.get('phone') ?? '');
-                const subject = encodeURIComponent('Free Roof Inspection Request');
-                const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}`);
-                window.location.href = `mailto:aiden@teal-roofing.com?subject=${subject}&body=${body}`;
+                const form = event.currentTarget;
+                const formData = new FormData(form);
+                setIsSubmitting(true);
+                setSubmissionStatus(null);
+                setSubmissionError(null);
+
+                try {
+                  const response = await fetch('/api/submit-lead', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      name: formData.get('name'),
+                      phone: formData.get('phone'),
+                    }),
+                  });
+
+                  const result: unknown = await response.json().catch(() => null);
+                  if (!response.ok) {
+                    const errorMessage =
+                      typeof result === 'object' &&
+                      result !== null &&
+                      'error' in result &&
+                      typeof result.error === 'string'
+                        ? result.error
+                        : `Form service returned an error (HTTP ${response.status}).`;
+                    setSubmissionError(errorMessage);
+                    return;
+                  }
+
+                  form.reset();
+                  setSubmissionStatus('success');
+                } catch (error) {
+                  console.error('Unable to submit the roof inspection request.', error);
+                  setSubmissionError('Unable to reach the form service. Please try again or call (816) 500-7797.');
+                } finally {
+                  setIsSubmitting(false);
+                }
               }}
             >
               <div className="space-y-5">
@@ -67,13 +103,25 @@ export default function FreeReport() {
               </div>
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="w-full rounded-xl bg-primary py-5 text-center text-lg font-bold text-white transition-colors hover:bg-primary-container"
               >
-                Have Teal Roofing Contact Me
+                {isSubmitting ? 'Sending Request…' : 'Have Teal Roofing Contact Me'}
               </button>
-              {/* <p className="text-center text-sm leading-relaxed text-on-surface-variant">
-                Submitting opens an email draft with your name and phone number.
-              </p> */}
+              {submissionStatus === 'success' && (
+                <p
+                  className="text-center text-sm text-green-700"
+                  role="status"
+                  aria-live="polite"
+                >
+                  Thanks! Your request was sent. We’ll be in touch soon.
+                </p>
+              )}
+              {submissionError && (
+                <p className="text-center text-sm text-red-700" role="alert">
+                  We couldn’t send your request: {submissionError} Please try again or call (816) 500-7797.
+                </p>
+              )}
             </form>
           </div>
  

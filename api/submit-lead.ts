@@ -1,0 +1,103 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+type LeadRequest = IncomingMessage & { body?: unknown };
+type LeadResponse = ServerResponse & {
+  status: (code: number) => LeadResponse;
+  json: (body: { error?: string; success?: boolean }) => void;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export default async function handler(req: LeadRequest, res: LeadResponse) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed.' });
+  }
+
+  if (!isRecord(req.body)) {
+    return res.status(400).json({ error: 'A name and phone number are required.' });
+  }
+
+  const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+  const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : '';
+  const phoneDigits = phone.replace(/\D/g, '');
+
+  if (
+    !name ||
+    name.length > 120 ||
+    !phone ||
+    phone.length > 40 ||
+    !/^[+()\d.\-\s]+$/.test(phone) ||
+    phoneDigits.length < 7 ||
+    phoneDigits.length > 15
+  ) {
+    return res.status(400).json({ error: 'Enter a valid name and phone number.' });
+  }
+
+  const token = process.env.MONDAY_API_TOKEN;
+  const boardId = process.env.MONDAY_BOARD_ID;
+
+  if (!token || !boardId || !/^\d+$/.test(boardId)) {
+    console.error('Monday integration is missing valid server-side configuration.');
+    return res.status(500).json({ error: 'The form is temporarily unavailable.' });
+  }
+
+  const columnValues = {
+    date_mm8k64nk: { date: new Date().toISOString().slice(0, 10) },
+    text_mm8kwpjq: name,
+    text_mm8k4z1v: phone,
+  };
+
+  try {
+    const mondayResponse = await fetch('https://api.monday.com/v2', {
+      method: 'POST',
+      headers: {
+        Authorization: token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        query: `
+          mutation ($boardId: ID!, $itemName: String!, $columnValues: JSON!) {
+            create_item(
+              board_id: $boardId,
+              item_name: $itemName,
+              column_values: $columnValues
+            ) {
+              id
+            }
+          }
+        `,
+        variables: {
+          boardId,
+          itemName: name,
+          columnValues: JSON.stringify(columnValues),
+        },
+      }),
+    });
+
+    const result: unknown = await mondayResponse.json();
+    const graphQLErrors = isRecord(result) ? result.errors : undefined;
+    const data = isRecord(result) ? result.data : undefined;
+    const createdItem = isRecord(data) ? data.create_item : undefined;
+
+    if (
+      !mondayResponse.ok ||
+      (Array.isArray(graphQLErrors) && graphQLErrors.length > 0) ||
+      !isRecord(createdItem) ||
+      typeof createdItem.id !== 'string'
+    ) {
+      console.error('Monday rejected the lead submission.', {
+        status: mondayResponse.status,
+        hasGraphQLErrors: Array.isArray(graphQLErrors) && graphQLErrors.length > 0,
+      });
+      return res.status(502).json({ error: 'Unable to submit the request to Monday.' });
+    }
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('Monday lead submission request failed.', error);
+    return res.status(502).json({ error: 'Unable to submit the request to Monday.' });
+  }
+}
