@@ -48,6 +48,7 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
     date_mm8k64nk: { date: new Date().toISOString().slice(0, 10) },
     text_mm8kwpjq: name,
     text_mm8k4z1v: phone,
+    color_mm8kepnm: { label: 'New Leads' },
   };
 
   try {
