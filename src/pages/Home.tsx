@@ -35,32 +35,24 @@ const serviceAreas = [
 ];
 const roofPhotos = [
   {
-    src: '/pics/img1.webp',
-    alt: 'Close-up of asphalt shingles and flashing around a brick chimney',
+    src: '/pics/unnamed.webp',
+    alt: 'Aerial view of a completed roof on a home with green landscaping',
   },
   {
-    src: '/pics/img2.webp',
-    alt: 'Completed shingle roof on a yellow two-story home',
+    src: '/pics/unnamed (1).webp',
+    alt: 'Another aerial view of a home roof and yard',
   },
   {
-    src: '/pics/img3.webp',
-    alt: 'Roofing crew installing shingles on a home',
+    src: '/pics/unnamed (3).webp',
+    alt: 'Roof with layered shingles and dark trim in a residential neighborhood',
   },
   {
-    src: '/pics/img4.webp',
-    alt: 'Close-up of roof shingles and a roof ventilation turbine',
+    src: '/pics/unnamed (4).webp',
+    alt: 'Close aerial shot of a home roof with visible gutters and landscaping',
   },
   {
-    src: '/pics/img5.webp',
-    alt: 'Roofing crew working on a house roof',
-  },
-  {
-    src: '/pics/img6.webp',
-    alt: 'Aerial view of a completed gray shingle roof',
-  },
-  {
-    src: '/pics/img7.webp',
-    alt: 'Aerial view of a completed dark shingle roof',
+    src: '/pics/unnamed (5).webp',
+    alt: 'Finished shingle roof showing crisp lines and a clean residential exterior',
   },
 ];
 

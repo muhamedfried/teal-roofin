@@ -27,13 +27,11 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
   if (
     !name ||
     name.length > 120 ||
-    !phone ||
-    phone.length > 40 ||
-    !/^[+()\d.\-\s]+$/.test(phone) ||
-    phoneDigits.length < 7 ||
-    phoneDigits.length > 15
+    phoneDigits.length !== 11 ||
+    phoneDigits[0] !== '1' ||
+    !/^\+1 \([2-9]\d{2}\) [2-9]\d{2}-\d{4}$/.test(phone)
   ) {
-    return res.status(400).json({ error: 'Enter a valid name and phone number.' });
+    return res.status(400).json({ error: 'Enter an 11-digit U.S. phone number starting with 1.' });
   }
 
   const token = process.env.MONDAY_API_TOKEN;
