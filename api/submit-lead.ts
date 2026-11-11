@@ -49,7 +49,7 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
   const columnValues = {
     date_mm8k64nk: { date: new Date().toISOString().slice(0, 10) },
     text_mm8kwpjq: name,
-    email_mm90dj28: email,
+    email_mm90dj28: { email, text: email },
     text_mm8k4z1v: phone,
     color_mm8kepnm: { label: 'New Leads' },
   };
@@ -85,16 +85,21 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
     const graphQLErrors = isRecord(result) ? result.errors : undefined;
     const data = isRecord(result) ? result.data : undefined;
     const createdItem = isRecord(data) ? data.create_item : undefined;
+    const graphQLErrorMessages = Array.isArray(graphQLErrors)
+      ? graphQLErrors.map((error) =>
+          isRecord(error) && typeof error.message === 'string' ? error.message : 'Unknown GraphQL error',
+        )
+      : [];
 
     if (
       !mondayResponse.ok ||
-      (Array.isArray(graphQLErrors) && graphQLErrors.length > 0) ||
+      graphQLErrorMessages.length > 0 ||
       !isRecord(createdItem) ||
       typeof createdItem.id !== 'string'
     ) {
       console.error('Monday rejected the lead submission.', {
         status: mondayResponse.status,
-        hasGraphQLErrors: Array.isArray(graphQLErrors) && graphQLErrors.length > 0,
+        graphQLErrorMessages,
       });
       return res.status(502).json({ error: 'Unable to submit the request to Monday.' });
     }
