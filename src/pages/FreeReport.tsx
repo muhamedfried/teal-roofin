@@ -73,6 +73,7 @@ export default function FreeReport() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                       name: formData.get('name'),
+                      email: formData.get('email'),
                       phone: formData.get('phone'),
                     }),
                   });
@@ -156,6 +157,17 @@ export default function FreeReport() {
                           name="name"
                           type="text"
                           placeholder="Your full name"
+                          className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
+                        />
+                      </label>
+                      <label className="block space-y-2 text-sm font-semibold text-charcoal">
+                        <span>Email Address</span>
+                        <input
+                          required
+                          autoComplete="email"
+                          name="email"
+                          type="email"
+                          placeholder="Your email address"
                           className="w-full rounded-xl border border-surface-variant p-4 font-normal outline-none transition-all focus:ring-2 focus:ring-primary/20"
                         />
                       </label>

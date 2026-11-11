@@ -17,21 +17,25 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
   }
 
   if (!isRecord(req.body)) {
-    return res.status(400).json({ error: 'A name and phone number are required.' });
+    return res.status(400).json({ error: 'A name, email address, and phone number are required.' });
   }
 
   const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+  const email = typeof req.body.email === 'string' ? req.body.email.trim() : '';
   const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : '';
   const phoneDigits = phone.replace(/\D/g, '');
+  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   if (
     !name ||
     name.length > 120 ||
+    !isValidEmail ||
+    !phone ||
     phoneDigits.length !== 11 ||
     phoneDigits[0] !== '1' ||
     !/^\+1 \([2-9]\d{2}\) [2-9]\d{2}-\d{4}$/.test(phone)
   ) {
-    return res.status(400).json({ error: 'Enter an 11-digit U.S. phone number starting with 1.' });
+    return res.status(400).json({ error: 'Enter a valid email and 11-digit U.S. phone number starting with 1.' });
   }
 
   const token = process.env.MONDAY_API_TOKEN;
@@ -45,6 +49,7 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
   const columnValues = {
     date_mm8k64nk: { date: new Date().toISOString().slice(0, 10) },
     text_mm8kwpjq: name,
+    email_mm90dj28: email,
     text_mm8k4z1v: phone,
     color_mm8kepnm: { label: 'New Leads' },
   };

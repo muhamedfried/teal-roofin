@@ -11,6 +11,6 @@ settings for each deployment environment:
 - `MONDAY_BOARD_ID`: the board ID that receives form submissions.
 
 The function creates a board item named after the submitter and fills the
-submission date, full name, and phone number columns. For local Vite development,
-the `/api` serverless function must be provided by the Vercel development
-runtime; `npm run dev` alone serves only the frontend.
+submission date, full name, email, and phone number columns. For local Vite
+development, the `/api` serverless function must be provided by the Vercel
+development runtime; `npm run dev` alone serves only the frontend.
