@@ -40,9 +40,17 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
 
   const token = process.env.MONDAY_API_TOKEN;
   const boardId = process.env.MONDAY_BOARD_ID;
+  const ghlToken = process.env.GHL_API_TOKEN;
+  const ghlLocationId = process.env.GHL_LOCATION_ID;
+  const ghlTag = process.env.GHL_CONTACT_TAG;
 
   if (!token || !boardId || !/^\d+$/.test(boardId)) {
     console.error('Monday integration is missing valid server-side configuration.');
+    return res.status(500).json({ error: 'The form is temporarily unavailable.' });
+  }
+
+  if (!ghlToken || !ghlLocationId || !ghlTag) {
+    console.error('GoHighLevel integration is missing server-side configuration.');
     return res.status(500).json({ error: 'The form is temporarily unavailable.' });
   }
 
@@ -104,9 +112,38 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
       return res.status(502).json({ error: 'Unable to submit the request to Monday.' });
     }
 
+    let ghlResponse: Response;
+    try {
+      ghlResponse = await fetch('https://services.leadconnectorhq.com/contacts/', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${ghlToken}`,
+          'Content-Type': 'application/json',
+          Version: 'v3',
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          locationId: ghlLocationId,
+          tags: [ghlTag],
+        }),
+      });
+    } catch (error) {
+      console.error('GoHighLevel contact creation request failed.', error);
+      return res.status(502).json({ error: 'Unable to reach GoHighLevel to create the contact.' });
+    }
+
+    if (!ghlResponse.ok) {
+      console.error('GoHighLevel rejected the lead submission.', {
+        status: ghlResponse.status,
+      });
+      return res.status(502).json({ error: 'Unable to submit the request to GoHighLevel.' });
+    }
+
     return res.status(200).json({ success: true });
   } catch (error) {
-    console.error('Monday lead submission request failed.', error);
-    return res.status(502).json({ error: 'Unable to submit the request to Monday.' });
+    console.error('Lead submission request failed.', error);
+    return res.status(502).json({ error: 'Unable to submit the request to Monday or GoHighLevel.' });
   }
 }

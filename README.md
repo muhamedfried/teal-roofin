@@ -14,3 +14,17 @@ The function creates a board item named after the submitter and fills the
 submission date, full name, email, and phone number columns. For local Vite
 development, the `/api` serverless function must be provided by the Vercel
 development runtime; `npm run dev` alone serves only the frontend.
+
+## GoHighLevel contact creation
+
+The same form also creates a contact in GoHighLevel and applies the configured
+tag. Add these environment variables in Vercel for each deployment environment:
+
+- `GHL_API_TOKEN`: a GoHighLevel Private Integration access token with the
+  `contacts.write` scope. Store it as a server-side secret.
+- `GHL_LOCATION_ID`: the location ID where contacts should be created.
+- `GHL_CONTACT_TAG`: the tag to apply to every submitted contact (currently
+  `website-lead`).
+
+Do not expose the token in frontend code or commit a real token to an
+environment file. Redeploy after changing Vercel environment variables.
