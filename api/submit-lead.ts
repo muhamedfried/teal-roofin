@@ -114,7 +114,7 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
 
     let ghlResponse: Response;
     try {
-      ghlResponse = await fetch('https://services.leadconnectorhq.com/contacts/', {
+      ghlResponse = await fetch('https://services.leadconnectorhq.com/contacts', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${ghlToken}`,
@@ -138,7 +138,9 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
       console.error('GoHighLevel rejected the lead submission.', {
         status: ghlResponse.status,
       });
-      return res.status(502).json({ error: 'Unable to submit the request to GoHighLevel.' });
+      return res.status(502).json({
+        error: `Unable to submit the request to GoHighLevel (HTTP ${ghlResponse.status}).`,
+      });
     }
 
     return res.status(200).json({ success: true });
