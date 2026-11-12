@@ -10,6 +10,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function getApiErrorMessage(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined;
+  for (const key of ['message', 'error', 'detail']) {
+    if (typeof value[key] === 'string') return value[key];
+  }
+  if (Array.isArray(value.errors)) {
+    const messages = value.errors.filter((error): error is string => typeof error === 'string');
+    if (messages.length > 0) return messages.join('; ');
+  }
+  return undefined;
+}
+
 export default async function handler(req: LeadRequest, res: LeadResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -135,11 +147,16 @@ export default async function handler(req: LeadRequest, res: LeadResponse) {
     }
 
     if (!ghlResponse.ok) {
+      const ghlResult: unknown = await ghlResponse.json().catch(() => null);
+      const ghlErrorMessage = getApiErrorMessage(ghlResult);
       console.error('GoHighLevel rejected the lead submission.', {
         status: ghlResponse.status,
+        message: ghlErrorMessage,
       });
       return res.status(502).json({
-        error: `Unable to submit the request to GoHighLevel (HTTP ${ghlResponse.status}).`,
+        error: ghlErrorMessage
+          ? `GoHighLevel rejected the contact: ${ghlErrorMessage}`
+          : `Unable to submit the request to GoHighLevel (HTTP ${ghlResponse.status}).`,
       });
     }
 
