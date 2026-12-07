@@ -13,6 +13,7 @@ import Apply from './pages/Apply';
 import Contact from './pages/Contact';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
+import TealMaterialCalc from './pages/TealMaterialCalc';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
+          <Route path="/teal-material-calc" element={<TealMaterialCalc />} />
         </Routes>
       </Layout>
     </Router>
