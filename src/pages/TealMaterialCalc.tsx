@@ -249,7 +249,7 @@ export default function TealMaterialCalc() {
 
   return (
     <div className="min-h-screen bg-background pb-16 pt-24 text-charcoal sm:pt-28 print:bg-white print:pt-4">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-8 xl:px-10">
         <header className="mb-7 overflow-hidden rounded-lg bg-primary text-white shadow-sm">
           <div className="grid gap-6 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-[1fr_auto] md:items-end">
             <div>
@@ -269,7 +269,7 @@ export default function TealMaterialCalc() {
           </div>
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(390px,0.88fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(520px,0.95fr)] 2xl:gap-8">
           <div className="space-y-6">
             <div className={inputCard}>
               <Section title="Job details">
@@ -344,8 +344,8 @@ export default function TealMaterialCalc() {
               </div>
             ) : (
               <>
-                <div className="max-h-[42vh] overflow-auto">
-                  <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                <div className="max-h-[62vh] overflow-auto">
+                  <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                     <thead className="sticky top-0 bg-white text-[10px] uppercase tracking-wide text-on-surface-variant shadow-[0_1px_0_#e5d9c4]">
                       <tr><th className="px-3 py-2.5 text-right">Qty</th><th className="px-2 py-2.5">UOM</th><th className="px-2 py-2.5">SKU / Item</th><th className="px-2 py-2.5 text-right">Unit</th><th className="px-3 py-2.5 text-right">Total</th></tr>
                     </thead>
@@ -388,7 +388,7 @@ export default function TealMaterialCalc() {
           </section>
         </div>
       </div>
-      <style>{`@media print { body * { visibility: hidden; } #teal-calc-order, #teal-calc-order * { visibility: visible; } #teal-calc-order { position: absolute !important; inset: 0 auto auto 0; width: 100%; max-height: none; border: 0; box-shadow: none; } #teal-calc-order .max-h-\\[42vh\\] { max-height: none; overflow: visible; } }`}</style>
+      <style>{`@media print { body * { visibility: hidden; } #teal-calc-order, #teal-calc-order * { visibility: visible; } #teal-calc-order { position: absolute !important; inset: 0 auto auto 0; width: 100%; max-height: none; border: 0; box-shadow: none; } #teal-calc-order .max-h-\\[62vh\\] { max-height: none; overflow: visible; } }`}</style>
     </div>
   );
 }
