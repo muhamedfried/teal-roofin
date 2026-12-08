@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo, useState } from 'react';
-import { Clipboard, Mail, Plus, Printer, Check, Calculator, PackageCheck, TriangleAlert } from 'lucide-react';
+import { Clipboard, Mail, Plus, Download, Check, Calculator, PackageCheck, TriangleAlert, ChevronDown, FileText } from 'lucide-react';
 
 const SUPPLIER = {
   name: 'Richards Building Supply — KC Metro',
@@ -71,20 +71,37 @@ const RULES = {
   squaresPerCaulk: 10,
 };
 
-const BLANK = {
+const EMPTY_FORM = {
   customer: '', address: '', jobDate: new Date().toISOString().slice(0, 10), color: '', dripColor: '',
   roofSqFt: '', wastePct: '10', ridgeLf: '', hipLf: '', valleyLf: '', eaveLf: '', rakeLf: '', stepLf: '',
   headwallLf: '', iceWaterOverride: '', pipeBoots: '', furnaceCaps: '', turtleVents: '', turbines: '', ridgeVentLf: '', paint: '2',
 };
+const BLANK = EMPTY_FORM;
+const DEFAULT_SCOPE_NOTES = [
+  'Remove existing shingles down to deck.',
+  'Re-nail any loose wood. If bad or rotten wood is discovered, it will be replaced at a price of $100 per sheet.',
+  'Install 3” of IKO ice and water shield at all eaves, rakes, and valleys.',
+  'Install TopShield Biofelt 30 synthetic underlayment to keep roof dry.',
+  'Install IKO Leading Starter Strip Shingles along all eaves, rake edges, and valleys.',
+  'Install IKO Nordic Class 4 Shingles per specifications using 1 1/4” roofing nails.',
+  'Install IKO Hip & Ridge Class 4 Shingles.',
+  'Install new ridge vent.',
+  'Install new pipe and chimney flashings.',
+  'Clean up all job-related debris.',
+  'Provide a 5-year workmanship warranty.',
+  'Our crews are licensed and insured.',
+  'Crews will maintain safety requirements throughout the construction process.',
+].join('\n');
 
 const up = (value: number) => value > 0 ? Math.ceil(value - 1e-9) : 0;
 const num = (value: string | number) => {
   const parsed = Number.parseFloat(String(value));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 };
+const roundMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const money = (value: number) => value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 type FormState = typeof BLANK;
-type Item = { name: string; sku: string; uom?: string; qty: number; unitPrice: number; total: number; note: string; missingPrice: boolean };
+type Item = { name: string; sku: string; uom?: string; qty: number; unitPrice: number; total: number; sellUnitPrice: number; sellTotal: number; note: string; missingPrice: boolean };
 
 function Field({ label, hint, value, onChange, type = 'number', step = 'any', placeholder }: {
   label: string; hint?: string; value: string; onChange: (value: string) => void; type?: string; step?: string; placeholder?: string;
@@ -135,11 +152,15 @@ export default function TealMaterialCalc() {
   const [valleySku, setValleySku] = useState('RAMWV20');
   const [delivery, setDelivery] = useState('DEL');
   const [taxPct, setTaxPct] = useState('8.975');
+  const [profitMarginPct, setProfitMarginPct] = useState('50');
   const [laborRate, setLaborRate] = useState(String(LABOR.perSquare));
   const [extraPrices, setExtraPrices] = useState<Record<string, string>>(
     Object.fromEntries(Object.entries(NOT_ON_SHEET).map(([key, value]) => [key, String(value.price)])),
   );
   const [copied, setCopied] = useState(false);
+  const [scopeNotes, setScopeNotes] = useState(DEFAULT_SCOPE_NOTES);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState('');
   const set = (key: keyof FormState) => (value: string) => setF((previous) => ({ ...previous, [key]: value }));
 
   const calc = useMemo(() => {
@@ -150,10 +171,15 @@ export default function TealMaterialCalc() {
     const perimeter = num(f.eaveLf) + num(f.rakeLf);
     const color = f.color ? ` — ${f.color}` : '';
     const dripColor = f.dripColor || f.color;
+    const marginPercent = Math.min(Math.max(num(profitMarginPct), 0), 90);
+    const sellPriceFactor = 1 / (1 - marginPercent / 100);
     const selectedShingle = PRICES.shingles[shingle as keyof typeof PRICES.shingles];
-    const lines: Item[] = [];
+    const calculatedCostLines: Omit<Item, 'sellUnitPrice' | 'sellTotal'>[] = [];
     const add = (item: { name: string; sku: string; uom?: string }, qty: number, unitPrice: number, note: string, missingPrice = false) => {
-      if (qty > 0) lines.push({ ...item, qty, unitPrice, total: qty * unitPrice, note, missingPrice });
+      if (qty > 0) {
+        const roundedUnitPrice = roundMoney(unitPrice);
+        calculatedCostLines.push({ ...item, qty, unitPrice: roundedUnitPrice, total: roundMoney(qty * roundedUnitPrice), note, missingPrice });
+      }
     };
 
     add({ name: selectedShingle.name + color, sku: selectedShingle.sku }, shingleBundles, selectedShingle.perSquare / 3,
@@ -195,20 +221,30 @@ export default function TealMaterialCalc() {
     add(PRICES.caulk, up(roofSq / RULES.squaresPerCaulk), PRICES.caulk.price, `${roofSq.toFixed(2)} SQ ÷ 10`);
     if (roofSq > 0) add({ ...PRICES.paint, name: PRICES.paint.name + (f.color ? ` — ${f.color}` : '') }, up(num(f.paint)), PRICES.paint.price, 'per job');
 
-    const materials = lines.reduce((sum, line) => sum + line.total, 0);
+    const materialCost = roundMoney(calculatedCostLines.reduce((sum, line) => sum + line.total, 0));
+    const lines: Item[] = calculatedCostLines.map((line) => ({
+      ...line,
+      sellUnitPrice: roundMoney(line.unitPrice * sellPriceFactor),
+      sellTotal: roundMoney(line.total * sellPriceFactor),
+    }));
+    const materials = roundMoney(lines.reduce((sum, line) => sum + line.sellTotal, 0));
     const selectedDelivery = delivery as keyof typeof PRICES.delivery;
     const del = lines.length ? PRICES.delivery[selectedDelivery] : PRICES.delivery.none;
-    const tax = materials * (num(taxPct) / 100);
-    const total = materials + tax + del.price;
+    const tax = roundMoney(materials * (num(taxPct) / 100));
+    const deliveryPrice = roundMoney(del.price * sellPriceFactor);
+    const total = roundMoney(materials + tax + deliveryPrice);
     const laborSquares = shingleBundles / RULES.bundlesPerSquare;
-    const labor = laborSquares * num(laborRate);
+    const laborCost = roundMoney(laborSquares * num(laborRate));
+    const labor = roundMoney(laborCost * sellPriceFactor);
     return {
-      laborSquares, labor, jobCost: total + labor, lines, roofSq, sqWithWaste, shingleBundles,
-      materials, del, tax, total, iwAuto, hasRidgeVent,
+      laborSquares, labor, laborCost, jobCost: roundMoney(total + labor), lines, roofSq, sqWithWaste, shingleBundles,
+      materialCost, materials, del, deliveryPrice, tax, total, marginPercent,
+      grossProfit: roundMoney(materials + deliveryPrice + labor - materialCost - del.price - laborCost),
+      iwAuto, hasRidgeVent,
       droppedTurtles: hasRidgeVent && num(f.turtleVents) > 0,
       missing: lines.some((line) => line.missingPrice),
     };
-  }, [f, shingle, iwSku, dripSku, valleySku, delivery, taxPct, extraPrices, laborRate]);
+  }, [f, shingle, iwSku, dripSku, valleySku, delivery, taxPct, profitMarginPct, extraPrices, laborRate]);
 
   const orderText = useMemo(() => {
     const lines = [
@@ -239,8 +275,164 @@ export default function TealMaterialCalc() {
     }
   };
   const mailto = `mailto:${SUPPLIER.email}?subject=${encodeURIComponent(`Teal Roofing Order — ${f.customer || 'Job'} — ${f.address || ''}`)}&body=${encodeURIComponent(orderText)}`;
+  const downloadPdf = async () => {
+    setDownloadingPdf(true);
+    setPdfError('');
+    try {
+      const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 42;
+      const response = await fetch('/logo.png');
+      let companyTextX = margin;
+      if (response.ok) {
+        const logoBlob = await response.blob();
+        const logoData = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Could not read the logo'));
+          reader.readAsDataURL(logoBlob);
+        });
+        const logoSize = doc.getImageProperties(logoData);
+        const logoScale = Math.min(150 / logoSize.width, 52 / logoSize.height);
+        const logoWidth = logoSize.width * logoScale;
+        const logoHeight = logoSize.height * logoScale;
+        doc.addImage(logoData, 'PNG', margin, 34, logoWidth, logoHeight, undefined, 'FAST');
+        companyTextX = margin + logoWidth + 12;
+      }
+
+      doc.setTextColor(36, 45, 39);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15);
+      doc.text('Teal Roofing', companyTextX, 49);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text('6706 NW Lawson Ln, Parkville, MO 64152', companyTextX, 64);
+      doc.text('(816) 500-7797  |  aiden@teal-roofing.com', companyTextX, 77);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(40, 77, 60);
+      doc.text('ROOFING ESTIMATE', pageWidth - margin, 48, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(90, 98, 92);
+      doc.text(`Prepared ${new Date().toLocaleDateString('en-US')}`, pageWidth - margin, 64, { align: 'right' });
+      doc.setDrawColor(218, 222, 218);
+      doc.line(margin, 96, pageWidth - margin, 96);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(40, 77, 60);
+      doc.text('PREPARED FOR', margin, 115);
+      doc.setFontSize(15);
+      doc.setTextColor(36, 45, 39);
+      doc.text(f.customer || 'Customer', margin, 135);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(75, 82, 77);
+      doc.text(f.address || 'Job address not provided', margin, 151);
+      doc.setFontSize(8);
+      doc.setTextColor(90, 98, 92);
+      doc.text(`Delivery date: ${f.jobDate || '-'}`, pageWidth - margin, 123, { align: 'right' });
+      doc.text(`Shingle: ${PRICES.shingles[shingle as keyof typeof PRICES.shingles].name}${f.color ? ` - ${f.color}` : ''}`, pageWidth - margin, 139, { align: 'right' });
+      doc.setDrawColor(218, 222, 218);
+      doc.line(margin, 164, pageWidth - margin, 164);
+
+      doc.setFillColor(40, 77, 60);
+      doc.rect(margin, 176, pageWidth - margin * 2, 28, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(255, 255, 255);
+      doc.text('IKO Nordic main roof', margin + 12, 194);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(40, 77, 60);
+      doc.text('SCOPE OF WORK', margin, 222);
+      doc.setDrawColor(218, 222, 218);
+      doc.line(margin, 228, pageWidth - margin, 228);
+      const scopeStartY = 243;
+      const scopeLines = scopeNotes.split(/\r?\n/).map((note) => note.trim()).filter(Boolean);
+      const scopeColumns = [scopeLines.slice(0, Math.ceil(scopeLines.length / 2)), scopeLines.slice(Math.ceil(scopeLines.length / 2))];
+      const scopeColumnWidth = (pageWidth - margin * 2 - 22) / 2;
+      const drawScopeColumn = (notes: string[], x: number) => {
+        let y = scopeStartY;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(45, 50, 46);
+        notes.forEach((note) => {
+          const noteLines = doc.splitTextToSize(note, scopeColumnWidth - 12) as string[];
+          doc.setFillColor(40, 77, 60);
+          doc.circle(x + 2, y - 2, 1.4, 'F');
+          noteLines.forEach((noteLine) => {
+            doc.text(noteLine, x + 9, y);
+            y += 10;
+          });
+          y += 4;
+        });
+        return y;
+      };
+      const leftScopeEnd = drawScopeColumn(scopeColumns[0], margin);
+      const rightScopeEnd = drawScopeColumn(scopeColumns[1], margin + scopeColumnWidth + 22);
+      doc.setDrawColor(226, 229, 226);
+      doc.line(margin + scopeColumnWidth + 11, scopeStartY - 8, margin + scopeColumnWidth + 11, Math.max(leftScopeEnd, rightScopeEnd) - 4);
+      let tableStartY = Math.max(leftScopeEnd, rightScopeEnd) + 8;
+
+      autoTable(doc, {
+        startY: tableStartY,
+        margin: { left: margin, right: margin },
+        head: [['UOM', 'SKU', 'Item', 'Qty']],
+        body: calc.lines.map((line) => [
+          line.uom || '-',
+          line.sku,
+          line.name,
+          String(line.qty),
+        ]),
+        styles: { font: 'helvetica', fontSize: 8, cellPadding: 5, textColor: [45, 50, 46], lineColor: [226, 229, 226], lineWidth: 0.4 },
+        headStyles: { fillColor: [40, 77, 60], textColor: [255, 255, 255], fontStyle: 'bold' },
+        columnStyles: {
+          0: { cellWidth: 48 },
+          1: { cellWidth: 78 },
+          3: { halign: 'right', cellWidth: 54 },
+        },
+        didDrawPage: () => {
+          const page = doc.getNumberOfPages();
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(115, 120, 115);
+          doc.text(`Teal Roofing  ·  Page ${page}`, pageWidth - margin, pageHeight - 20, { align: 'right' });
+        },
+      });
+
+      let summaryY = (doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 196;
+      if (summaryY > pageHeight - 65) {
+        doc.addPage();
+        summaryY = margin;
+      }
+      summaryY += 24;
+      doc.setDrawColor(40, 77, 60);
+      doc.setLineWidth(1.2);
+      doc.line(pageWidth - margin - 190, summaryY - 7, pageWidth - margin, summaryY - 7);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(40, 77, 60);
+      doc.text('Estimated Job Price', pageWidth - margin - 190, summaryY + 12);
+      doc.text(money(calc.jobCost), pageWidth - margin, summaryY + 12, { align: 'right' });
+
+      const filename = `${(f.customer || 'roofing-estimate').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}-${f.jobDate || 'estimate'}.pdf`;
+      doc.save(filename);
+    } catch {
+      setPdfError('Could not create the PDF. Please try again.');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
   const newJob = () => {
-    setF({ ...BLANK, jobDate: new Date().toISOString().slice(0, 10) });
+    setF({ ...EMPTY_FORM, jobDate: new Date().toISOString().slice(0, 10) });
+    setDelivery('DEL');
+    setTaxPct('8.975');
+    setExtraPrices(Object.fromEntries(Object.entries(NOT_ON_SHEET).map(([key, value]) => [key, String(value.price)])));
     setCopied(false);
   };
 
@@ -249,27 +441,24 @@ export default function TealMaterialCalc() {
 
   return (
     <div className="min-h-screen bg-background pb-16 pt-24 text-charcoal sm:pt-28 print:bg-white print:pt-4">
-      <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-8 xl:px-10">
-        <header className="mb-7 overflow-hidden rounded-lg bg-primary text-white shadow-sm">
-          <div className="grid gap-6 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-[1fr_auto] md:items-end">
+      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-8 xl:px-10">
+        <header className="mb-6 border-b border-surface-variant pb-5">
+          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
             <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/75"><Calculator size={15} /> Operations tool</p>
-              <h1 className="max-w-3xl text-2xl font-extrabold leading-tight sm:text-3xl">Roofing material order</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/85">Build a supplier-ready takeoff and job-cost estimate from roof measurements.</p>
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><Calculator size={15} /> Estimate workspace</p>
+              <h1 className="max-w-3xl text-2xl font-extrabold leading-tight text-charcoal sm:text-3xl">Roofing estimate builder</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-on-surface-variant">Enter job measurements, review the live price, and prepare the customer estimate.</p>
             </div>
-            <div className="border-t border-white/20 pt-4 text-sm md:border-l md:border-t-0 md:pl-6 md:pt-0">
-              <p className="font-bold">{SUPPLIER.name}</p>
-              <p className="mt-1 text-white/80">Pricing effective {SUPPLIER.priceDate}</p>
-              <a className="mt-1 inline-block text-white underline decoration-white/50 underline-offset-2 hover:decoration-white" href={`mailto:${SUPPLIER.email}`}>{SUPPLIER.email}</a>
-              <p className="text-white/80">{SUPPLIER.phone}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 border-t border-white/15 bg-primary-container/60 px-5 py-2.5 text-xs font-medium text-white/90 sm:px-8">
-            <PackageCheck size={15} /> Material quantities update as measurements change
+            <section className="grid gap-x-6 gap-y-1 rounded-md border border-surface-variant bg-white px-4 py-3 text-sm sm:grid-cols-2 md:min-w-[460px]">
+              <p className="font-bold text-charcoal">{SUPPLIER.name}</p>
+              <p className="text-on-surface-variant sm:text-right">Pricing effective {SUPPLIER.priceDate}</p>
+              <a className="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary" href={`mailto:${SUPPLIER.email}`}>{SUPPLIER.email}</a>
+              <p className="text-on-surface-variant sm:text-right">{SUPPLIER.phone}</p>
+            </section>
           </div>
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(520px,0.95fr)] 2xl:gap-8">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(360px,0.82fr)_minmax(0,1.18fr)] 2xl:gap-7">
           <div className="space-y-6">
             <div className={inputCard}>
               <Section title="Job details">
@@ -325,8 +514,8 @@ export default function TealMaterialCalc() {
           <section id="teal-calc-order" className={`${inputCard} lg:sticky lg:top-24`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-variant px-5 py-4 sm:px-6">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-widest text-primary">Live estimate</p>
-                <h2 className="mt-1 text-xl font-extrabold text-charcoal">{f.customer || 'Work order'}</h2>
+                <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-primary"><PackageCheck size={14} /> Live estimate</p>
+                <h2 className="mt-1 text-lg font-extrabold text-charcoal sm:text-xl">{f.customer || 'New roofing job'}</h2>
                 {f.address && <p className="mt-0.5 text-sm text-on-surface-variant">{f.address}</p>}
               </div>
               <span className="rounded bg-secondary-container px-2.5 py-1 text-xs font-bold text-primary-container">{calc.shingleBundles} bundles</span>
@@ -336,6 +525,61 @@ export default function TealMaterialCalc() {
               <div><p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">With waste</p><p className="mt-1 text-lg font-extrabold">{(calc.shingleBundles / 3).toFixed(2)} <span className="text-xs font-semibold">SQ</span></p></div>
             </div>
 
+            <details className="border-b border-surface-variant">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-bold text-charcoal marker:hidden sm:px-6 [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2"><FileText size={16} className="text-primary" />Scope of work</span>
+                <span className="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
+                  {scopeNotes.split(/\r?\n/).filter((note) => note.trim()).length} points <ChevronDown size={16} />
+                </span>
+              </summary>
+              <label className="grid gap-1.5 px-5 pb-4 sm:px-6">
+                <span className="sr-only">Edit scope of work points</span>
+                <textarea
+                  className="min-h-32 w-full resize-y rounded border border-surface-variant bg-white px-3 py-2.5 text-sm leading-relaxed text-charcoal outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+                  value={scopeNotes}
+                  onChange={(event) => setScopeNotes(event.target.value)}
+                  aria-label="Editable scope of work points"
+                />
+                <span className="text-xs text-on-surface-variant">One point per line. Included in the downloaded PDF.</span>
+              </label>
+            </details>
+
+            <section className="border-b border-surface-variant bg-surface-dim px-5 py-4 sm:px-6">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <label htmlFor="profit-margin-range" className="text-sm font-extrabold text-charcoal">Profit margin</label>
+                  <p className="mt-0.5 text-xs text-on-surface-variant">Sell price = cost ÷ (1 − margin)</p>
+                </div>
+                <label className="flex h-10 items-center overflow-hidden rounded border border-surface-variant bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+                  <input
+                    aria-label="Profit margin percentage"
+                    className="w-14 bg-transparent py-2 pl-2 text-right text-sm font-bold tabular-nums text-charcoal outline-none"
+                    type="number"
+                    min="0"
+                    max="90"
+                    step="1"
+                    value={profitMarginPct}
+                    onChange={(event) => setProfitMarginPct(event.target.value)}
+                  />
+                  <span className="pr-2 text-sm font-bold text-on-surface-variant">%</span>
+                </label>
+              </div>
+              <input
+                id="profit-margin-range"
+                aria-label="Adjust profit margin"
+                className="mt-4 h-2 w-full cursor-pointer accent-primary"
+                type="range"
+                min="0"
+                max="90"
+                step="1"
+                value={Math.min(num(profitMarginPct), 90)}
+                onChange={(event) => setProfitMarginPct(event.target.value)}
+              />
+              <div className="mt-1 flex justify-between text-[11px] font-medium tabular-nums text-on-surface-variant">
+                <span>0%</span><span>{calc.marginPercent}% margin</span><span>90%</span>
+              </div>
+            </section>
+
             {calc.lines.length === 0 ? (
               <div className="px-6 py-10 text-center">
                 <Calculator className="mx-auto text-primary/60" size={30} />
@@ -344,10 +588,10 @@ export default function TealMaterialCalc() {
               </div>
             ) : (
               <>
-                <div className="max-h-[62vh] overflow-auto">
-                  <table className="w-full min-w-[620px] border-collapse text-left text-sm">
+                <div className="max-h-[55vh] overflow-auto">
+                  <table className="w-full min-w-[580px] border-collapse text-left text-sm">
                     <thead className="sticky top-0 bg-white text-[10px] uppercase tracking-wide text-on-surface-variant shadow-[0_1px_0_#e5d9c4]">
-                      <tr><th className="px-3 py-2.5 text-right">Qty</th><th className="px-2 py-2.5">UOM</th><th className="px-2 py-2.5">SKU / Item</th><th className="px-2 py-2.5 text-right">Unit</th><th className="px-3 py-2.5 text-right">Total</th></tr>
+                      <tr><th className="px-3 py-2.5 text-right">Qty</th><th className="px-2 py-2.5">UOM</th><th className="px-2 py-2.5">SKU / Item</th><th className="px-2 py-2.5 text-right">Unit cost / sell</th><th className="px-3 py-2.5 text-right">Sell total</th></tr>
                     </thead>
                     <tbody>
                       {calc.lines.map((line, index) => (
@@ -355,40 +599,60 @@ export default function TealMaterialCalc() {
                           <td className="px-3 py-2.5 text-right font-bold tabular-nums">{line.qty}</td>
                           <td className="px-2 py-2.5 text-on-surface-variant">{line.uom}</td>
                           <td className="max-w-[210px] px-2 py-2.5"><p className="font-semibold text-charcoal">{line.name}</p><p className="mt-0.5 text-[10px] text-on-surface-variant">{line.sku} · {line.note}</p></td>
-                          <td className="whitespace-nowrap px-2 py-2.5 text-right">{line.missingPrice ? <span className="font-bold text-amber-700">PRICE NEEDED</span> : money(line.unitPrice)}</td>
-                          <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">{money(line.total)}</td>
+                          <td className="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">
+                            {line.missingPrice ? <span className="font-bold text-amber-700">PRICE NEEDED</span> : <><span className="block text-[10px] text-on-surface-variant">Cost {money(line.unitPrice)}</span><span className="font-semibold text-charcoal">Sell {money(line.sellUnitPrice)}</span></>}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">{money(line.sellTotal)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <div className="space-y-2 border-t border-surface-variant px-5 py-4 sm:px-6">
-                  <TotalRow label="Materials" value={money(calc.materials)} />
-                  <TotalRow label={`Sales tax (${num(taxPct)}%)`} value={money(calc.tax)} />
-                  <TotalRow label={calc.del.name} value={money(calc.del.price)} />
-                  <TotalRow label="Material order total" value={money(calc.total)} strong />
-                  <TotalRow label={`Labor · ${calc.laborSquares.toFixed(2)} SQ × ${money(num(laborRate))}`} value={money(calc.labor)} />
-                  <div className="mt-2 flex items-baseline justify-between gap-3 border-t-2 border-primary pt-3 text-primary-container">
-                    <span className="font-extrabold">Total job cost</span><span className="text-2xl font-black tabular-nums">{money(calc.jobCost)}</span>
+                <div className="border-t border-surface-variant px-5 py-4 sm:px-6">
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-sm font-bold text-charcoal marker:hidden [&::-webkit-details-marker]:hidden">
+                      <span>Cost and margin breakdown</span><ChevronDown size={16} className="text-on-surface-variant transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="space-y-2 pb-3 pt-3">
+                      <TotalRow label="Materials cost" value={money(calc.materialCost)} muted />
+                      <TotalRow label="Materials sale price" value={money(calc.materials)} />
+                      <TotalRow label={`Sales tax (${num(taxPct)}%)`} value={money(calc.tax)} />
+                      <TotalRow label={calc.del.name} value={money(calc.deliveryPrice)} />
+                      <TotalRow label="Material order price" value={money(calc.total)} strong />
+                      <TotalRow label="Labor cost" value={money(calc.laborCost)} muted />
+                      <TotalRow label={`Labor sale price · ${calc.laborSquares.toFixed(2)} SQ`} value={money(calc.labor)} />
+                    </div>
+                  </details>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="min-w-0 rounded-md border border-surface-variant bg-surface-dim px-3 py-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">Gross profit · before tax</p>
+                      <p className="mt-1 truncate text-base font-extrabold tabular-nums text-charcoal sm:text-lg">{money(calc.grossProfit)}</p>
+                    </div>
+                    <div className="min-w-0 rounded-md bg-primary px-3 py-3 text-white">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-white/75">Estimated job price</p>
+                      <p className="mt-1 truncate text-base font-black tabular-nums sm:text-lg">{money(calc.jobCost)}</p>
+                    </div>
                   </div>
-                  {calc.roofSq > 0 && <TotalRow label="Job cost per roof SQ" value={money(calc.jobCost / calc.roofSq)} muted />}
+                  {calc.roofSq > 0 && <TotalRow label="Estimated price per roof SQ" value={money(calc.jobCost / calc.roofSq)} muted />}
                   {calc.missing && <p className="mt-3 flex gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><TriangleAlert size={16} className="shrink-0" /> Some items need a price. The total excludes those unpriced items.</p>}
                 </div>
               </>
             )}
 
             <div className="flex flex-wrap gap-2 border-t border-surface-variant bg-surface-dim px-5 py-4 sm:px-6 print:hidden">
-              <button type="button" className={`${button} bg-primary text-white hover:bg-primary-container`} onClick={copy}>
+              <button type="button" className={`${button} bg-primary text-white hover:bg-primary-container`} onClick={downloadPdf} disabled={downloadingPdf}>
+                {downloadingPdf ? <Check size={16} /> : <Download size={16} />}{downloadingPdf ? 'Preparing PDF' : 'Download PDF'}
+              </button>
+              <button type="button" className={`${button} border border-surface-variant bg-white text-charcoal hover:bg-surface-dim`} onClick={copy}>
                 {copied ? <Check size={16} /> : <Clipboard size={16} />}{copied ? 'Copied' : 'Copy order'}
               </button>
-              <a className={`${button} border border-primary bg-white text-primary hover:bg-secondary-container`} href={mailto}><Mail size={16} />Email supplier</a>
-              <button type="button" className={`${button} border border-surface-variant bg-white text-charcoal hover:bg-surface-dim`} onClick={() => window.print()}><Printer size={16} />Print</button>
+              <a className={`${button} border border-surface-variant bg-white text-charcoal hover:bg-surface-dim`} href={mailto}><Mail size={16} />Email supplier</a>
               <button type="button" className={`${button} ml-auto border border-surface-variant bg-transparent text-on-surface-variant hover:bg-white`} onClick={newJob}><Plus size={16} />New job</button>
             </div>
+            {pdfError && <p role="alert" className="border-t border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800 sm:px-6">{pdfError}</p>}
           </section>
         </div>
       </div>
-      <style>{`@media print { body * { visibility: hidden; } #teal-calc-order, #teal-calc-order * { visibility: visible; } #teal-calc-order { position: absolute !important; inset: 0 auto auto 0; width: 100%; max-height: none; border: 0; box-shadow: none; } #teal-calc-order .max-h-\\[62vh\\] { max-height: none; overflow: visible; } }`}</style>
     </div>
   );
 }
