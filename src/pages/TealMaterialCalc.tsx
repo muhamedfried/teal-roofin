@@ -37,7 +37,6 @@ const PRICES = {
   ridgeVent: { name: 'Lomanco OR4 4\' Ridge Vent', sku: 'OVRN', uom: 'EA', price: 15.9 },
   nails: { name: '1-1/4" Coil Roofing Nails', sku: 'CN14', uom: 'BOX', price: 49 },
   caulk: { name: 'OSI Quad Roofing Caulk', sku: 'OSIQ', uom: 'TUBE', price: 9.5 },
-  paint: { name: 'Spray Paint (color match)', sku: 'PAINT/GC911', uom: 'CAN', price: 10.5 },
   delivery: {
     none: { name: 'No delivery / will call', price: 0 },
     DEL: { name: 'Rooftop Conveyor Delivery', sku: 'DEL', price: 75 },
@@ -74,7 +73,7 @@ const RULES = {
 const EMPTY_FORM = {
   customer: '', address: '', jobDate: new Date().toISOString().slice(0, 10), color: '', dripColor: '',
   roofSqFt: '', wastePct: '10', ridgeLf: '', hipLf: '', valleyLf: '', eaveLf: '', rakeLf: '', stepLf: '',
-  headwallLf: '', iceWaterOverride: '', pipeBoots: '', furnaceCaps: '', turtleVents: '', turbines: '', ridgeVentLf: '', paint: '2',
+  headwallLf: '', iceWaterOverride: '', pipeBoots: '', furnaceCaps: '', turtleVents: '', turbines: '', ridgeVentLf: '',
 };
 const BLANK = EMPTY_FORM;
 const DEFAULT_SCOPE_NOTES = [
@@ -219,7 +218,6 @@ export default function TealMaterialCalc() {
     const capNailPrice = num(extraPrices.capNails);
     add(NOT_ON_SHEET.capNails, up(roofSq / RULES.squaresPerCapNailBox), capNailPrice, `${roofSq.toFixed(2)} SQ ÷ 17`, capNailPrice === 0);
     add(PRICES.caulk, up(roofSq / RULES.squaresPerCaulk), PRICES.caulk.price, `${roofSq.toFixed(2)} SQ ÷ 10`);
-    if (roofSq > 0) add({ ...PRICES.paint, name: PRICES.paint.name + (f.color ? ` — ${f.color}` : '') }, up(num(f.paint)), PRICES.paint.price, 'per job');
 
     const materialCost = roundMoney(calculatedCostLines.reduce((sum, line) => sum + line.total, 0));
     const lines: Item[] = calculatedCostLines.map((line) => ({
@@ -274,8 +272,40 @@ export default function TealMaterialCalc() {
       window.prompt('Copy the order:', orderText);
     }
   };
-  const mailto = `mailto:${SUPPLIER.email}?subject=${encodeURIComponent(`Teal Roofing Order — ${f.customer || 'Job'} — ${f.address || ''}`)}&body=${encodeURIComponent(orderText)}`;
-  const downloadPdf = async () => {
+  const emailSubject = `Teal Roofing Estimate — ${f.customer || 'Job'} — ${f.address || ''}`;
+  const emailBody = `Hello,\n\nPlease find the roofing estimate attached for ${f.customer || 'the customer'}${f.address ? ` at ${f.address}` : ''}.\n\n${orderText}\n\nThank you,\nTeal Roofing`;
+  const mailto = `mailto:${SUPPLIER.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+  const loadSample = () => {
+    setF({
+      ...EMPTY_FORM,
+      customer: 'Pauline Orwa',
+      address: '7101 East 102nd Street, Kansas City, MO 64134-2004',
+      jobDate: new Date().toISOString().slice(0, 10),
+      roofSqFt: '2519',
+      wastePct: '10',
+      ridgeLf: '50',
+      valleyLf: '30',
+      eaveLf: '140',
+      rakeLf: '200',
+      stepLf: '78.67',
+      headwallLf: '30',
+      iceWaterOverride: '1000',
+      pipeBoots: '1',
+      ridgeVentLf: '12',
+    });
+    setShingle('NOR');
+    setIwSku('IKOSS');
+    setDripSku('RAMSD');
+    setValleySku('RAMWV20');
+    setDelivery('none');
+    setTaxPct('0');
+    setProfitMarginPct('50');
+    setLaborRate(String(LABOR.perSquare));
+    setExtraPrices({ stepFlashing: '0.99', headwall: '17.25', stormCollar: '0', capNails: '45' });
+    setScopeNotes(DEFAULT_SCOPE_NOTES);
+    setPdfError('');
+  };
+  const handlePdfAction = async (sendToSupplier = false) => {
     setDownloadingPdf(true);
     setPdfError('');
     try {
@@ -406,7 +436,7 @@ export default function TealMaterialCalc() {
       });
 
       let summaryY = (doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 196;
-      if (summaryY > pageHeight - 65) {
+      if (summaryY > pageHeight - 190) {
         doc.addPage();
         summaryY = margin;
       }
@@ -420,9 +450,43 @@ export default function TealMaterialCalc() {
       doc.text('Estimated Job Price', pageWidth - margin - 190, summaryY + 12);
       doc.text(money(calc.jobCost), pageWidth - margin, summaryY + 12, { align: 'right' });
 
+      const signatureLineY = summaryY + 66;
+      const signatureWidth = 316;
+      const dateX = margin + 350;
+      const dateWidth = pageWidth - margin - dateX;
+      const signatureRows = [
+        { y: signatureLineY, label: 'Company Authorized Signature' },
+        { y: signatureLineY + 58, label: 'Customer Signature' },
+      ];
+      doc.setDrawColor(90, 98, 92);
+      doc.setLineWidth(0.7);
+      signatureRows.forEach(({ y, label }) => {
+        doc.line(margin, y, margin + signatureWidth, y);
+        doc.line(dateX, y, dateX + dateWidth, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(90, 98, 92);
+        doc.text(label, margin, y + 13);
+        doc.text('Date', dateX, y + 13);
+      });
+
       const filename = `${(f.customer || 'roofing-estimate').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}-${f.jobDate || 'estimate'}.pdf`;
-      doc.save(filename);
-    } catch {
+      const pdfFile = new File([doc.output('blob')], filename, { type: 'application/pdf' });
+      const supportsFileShare = typeof navigator.share === 'function'
+        && typeof navigator.canShare === 'function'
+        && navigator.canShare({ files: [pdfFile] });
+
+      if (sendToSupplier && supportsFileShare) {
+        await navigator.share({ files: [pdfFile], title: emailSubject, text: emailBody });
+      } else {
+        doc.save(filename);
+        if (sendToSupplier) {
+          setPdfError('The PDF was downloaded. Attach it to the prefilled supplier email to finish.');
+          window.location.href = mailto;
+        }
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
       setPdfError('Could not create the PDF. Please try again.');
     } finally {
       setDownloadingPdf(false);
@@ -491,7 +555,6 @@ export default function TealMaterialCalc() {
                   <Field label="Turtle vents" hint={calc.droppedTurtles ? 'Not included while ridge vent is entered' : undefined} value={f.turtleVents} onChange={set('turtleVents')} />
                   <Field label="Turbines" value={f.turbines} onChange={set('turbines')} />
                   <Field label="Ridge vent (LF)" hint="Any ridge vent drops turtle vents" value={f.ridgeVentLf} onChange={set('ridgeVentLf')} />
-                  <Field label="Spray paint cans" value={f.paint} onChange={set('paint')} />
                 </div>
               </Section>
               <Section title="Product choices & costs">
@@ -640,13 +703,16 @@ export default function TealMaterialCalc() {
             )}
 
             <div className="flex flex-wrap gap-2 border-t border-surface-variant bg-surface-dim px-5 py-4 sm:px-6 print:hidden">
-              <button type="button" className={`${button} bg-primary text-white hover:bg-primary-container`} onClick={downloadPdf} disabled={downloadingPdf}>
+              <button type="button" className={`${button} bg-primary text-white hover:bg-primary-container`} onClick={() => handlePdfAction()} disabled={downloadingPdf}>
                 {downloadingPdf ? <Check size={16} /> : <Download size={16} />}{downloadingPdf ? 'Preparing PDF' : 'Download PDF'}
               </button>
               <button type="button" className={`${button} border border-surface-variant bg-white text-charcoal hover:bg-surface-dim`} onClick={copy}>
                 {copied ? <Check size={16} /> : <Clipboard size={16} />}{copied ? 'Copied' : 'Copy order'}
               </button>
-              <a className={`${button} border border-surface-variant bg-white text-charcoal hover:bg-surface-dim`} href={mailto}><Mail size={16} />Email supplier</a>
+              <button type="button" className={`${button} border border-surface-variant bg-white text-charcoal hover:bg-surface-dim`} onClick={() => handlePdfAction(true)} disabled={downloadingPdf}>
+                <Mail size={16} />Email supplier
+              </button>
+              <button type="button" className={`${button} border border-surface-variant bg-white text-charcoal hover:bg-surface-dim`} onClick={loadSample}><FileText size={16} />Load sample</button>
               <button type="button" className={`${button} ml-auto border border-surface-variant bg-transparent text-on-surface-variant hover:bg-white`} onClick={newJob}><Plus size={16} />New job</button>
             </div>
             {pdfError && <p role="alert" className="border-t border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800 sm:px-6">{pdfError}</p>}
