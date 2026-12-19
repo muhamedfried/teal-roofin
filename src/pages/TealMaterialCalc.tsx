@@ -452,6 +452,41 @@ export default function TealMaterialCalc() {
       });
 
       let summaryY = (doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 196;
+      if (calc.steepSections.length > 0) {
+        if (summaryY > pageHeight - 360) {
+          doc.addPage();
+          summaryY = margin;
+        }
+        autoTable(doc, {
+          startY: summaryY + 10,
+          margin: { left: margin, right: margin },
+          head: [['Steep pitch', 'Squares', 'Rate / SQ', 'Fee']],
+          body: [
+            ...calc.steepSections.map((section) => [
+              section.pitch,
+              `${section.squares} SQ`,
+              money(section.rate),
+              money(section.total),
+            ]),
+            ['Total steep pitch fees', '', '', money(calc.steepFeeTotal)],
+          ],
+          styles: { font: 'helvetica', fontSize: 8, cellPadding: 5, textColor: [45, 50, 46], lineColor: [226, 229, 226], lineWidth: 0.4 },
+          headStyles: { fillColor: [40, 77, 60], textColor: [255, 255, 255], fontStyle: 'bold' },
+          columnStyles: {
+            1: { halign: 'right' },
+            2: { halign: 'right' },
+            3: { halign: 'right' },
+          },
+          didDrawPage: () => {
+            const page = doc.getNumberOfPages();
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(115, 120, 115);
+            doc.text(`Teal Roofing  ·  Page ${page}`, pageWidth - margin, pageHeight - 20, { align: 'right' });
+          },
+        });
+        summaryY = (doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? summaryY;
+      }
       if (summaryY > pageHeight - 190) {
         doc.addPage();
         summaryY = margin;
@@ -667,6 +702,20 @@ export default function TealMaterialCalc() {
               </div>
             </section>
 
+            {calc.steepSections.length > 0 && (
+              <section className="border-b border-surface-variant px-5 py-4 sm:px-6">
+                <h3 className="text-sm font-extrabold text-charcoal">Steep pitch sections</h3>
+                <div className="mt-2 space-y-2">
+                  {calc.steepSections.map((section) => (
+                    <div key={section.pitch}>
+                      <TotalRow label={`${section.pitch} · ${section.squares} SQ × ${money(section.rate)}/SQ`} value={money(section.total)} />
+                    </div>
+                  ))}
+                  <TotalRow label="Steep pitch fees" value={money(calc.steepFeeTotal)} strong />
+                </div>
+              </section>
+            )}
+
             {calc.lines.length === 0 ? (
               <div className="px-6 py-10 text-center">
                 <Calculator className="mx-auto text-primary/60" size={30} />
@@ -708,9 +757,6 @@ export default function TealMaterialCalc() {
                       <TotalRow label="Material order price" value={money(calc.total)} strong />
                       <TotalRow label="Labor cost" value={money(calc.laborCost)} muted />
                       <TotalRow label={`Labor sale price · ${calc.laborSquares.toFixed(2)} SQ`} value={money(calc.labor)} />
-                      {calc.steepSections.map((section) => (
-                        <div key={section.pitch}><TotalRow label={`Steep fee · ${section.pitch} (${section.squares} SQ × ${money(section.rate)}/SQ)`} value={money(section.total)} /></div>
-                      ))}
                     </div>
                   </details>
                   <div className="mt-3 grid grid-cols-2 gap-2">
