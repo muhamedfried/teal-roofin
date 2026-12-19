@@ -69,11 +69,20 @@ const RULES = {
   squaresPerCapNailBox: 17,
   squaresPerCaulk: 10,
 };
+const STEEP_FEES = [
+  { pitch: '7/12', rate: 10, field: 'pitch7Squares' },
+  { pitch: '8/12', rate: 20, field: 'pitch8Squares' },
+  { pitch: '9/12', rate: 30, field: 'pitch9Squares' },
+  { pitch: '10/12', rate: 40, field: 'pitch10Squares' },
+  { pitch: '11/12', rate: 50, field: 'pitch11Squares' },
+  { pitch: '12/12', rate: 60, field: 'pitch12Squares' },
+] as const;
 
 const EMPTY_FORM = {
   customer: '', address: '', jobDate: new Date().toISOString().slice(0, 10), color: '', dripColor: '',
   roofSqFt: '', wastePct: '10', ridgeLf: '', hipLf: '', valleyLf: '', eaveLf: '', rakeLf: '', stepLf: '',
   headwallLf: '', iceWaterOverride: '', pipeBoots: '', furnaceCaps: '', turtleVents: '', turbines: '', ridgeVentLf: '',
+  pitch7Squares: '', pitch8Squares: '', pitch9Squares: '', pitch10Squares: '', pitch11Squares: '', pitch12Squares: '',
 };
 const BLANK = EMPTY_FORM;
 const DEFAULT_SCOPE_NOTES = [
@@ -167,6 +176,13 @@ export default function TealMaterialCalc() {
     const waste = num(f.wastePct) / 100;
     const sqWithWaste = roofSq * (1 + waste);
     const shingleBundles = up(sqWithWaste * RULES.bundlesPerSquare);
+    const steepSections = STEEP_FEES.map(({ pitch, rate, field }) => ({
+      pitch,
+      rate,
+      squares: num(f[field]),
+      total: roundMoney(num(f[field]) * rate),
+    })).filter((section) => section.squares > 0);
+    const steepFeeTotal = roundMoney(steepSections.reduce((sum, section) => sum + section.total, 0));
     const perimeter = num(f.eaveLf) + num(f.rakeLf);
     const color = f.color ? ` — ${f.color}` : '';
     const dripColor = f.dripColor || f.color;
@@ -235,9 +251,9 @@ export default function TealMaterialCalc() {
     const laborCost = roundMoney(laborSquares * num(laborRate));
     const labor = roundMoney(laborCost * sellPriceFactor);
     return {
-      laborSquares, labor, laborCost, jobCost: roundMoney(total + labor), lines, roofSq, sqWithWaste, shingleBundles,
+      laborSquares, labor, laborCost, steepSections, steepFeeTotal, jobCost: roundMoney(total + labor + steepFeeTotal), lines, roofSq, sqWithWaste, shingleBundles,
       materialCost, materials, del, deliveryPrice, tax, total, marginPercent,
-      grossProfit: roundMoney(materials + deliveryPrice + labor - materialCost - del.price - laborCost),
+      grossProfit: roundMoney(materials + deliveryPrice + labor + steepFeeTotal - materialCost - del.price - laborCost),
       iwAuto, hasRidgeVent,
       droppedTurtles: hasRidgeVent && num(f.turtleVents) > 0,
       missing: lines.some((line) => line.missingPrice),
@@ -536,7 +552,7 @@ export default function TealMaterialCalc() {
               </Section>
               <Section title="Roof measurements">
                 <Field label="Roof area (sq ft)" hint="Total roof area, before waste" value={f.roofSqFt} onChange={set('roofSqFt')} placeholder="0" />
-                <Field label="Waste %" hint="Use EagleView suggested waste" value={f.wastePct} onChange={set('wastePct')} />
+                <Field label="Waste %" hint="Use EagleView suggested waste; shingles use 3 bundles per square" value={f.wastePct} onChange={set('wastePct')} />
                 <div className="grid gap-x-5 sm:grid-cols-2">
                   <Field label="Ridges (LF)" value={f.ridgeLf} onChange={set('ridgeLf')} />
                   <Field label="Hips (LF)" value={f.hipLf} onChange={set('hipLf')} />
@@ -547,6 +563,14 @@ export default function TealMaterialCalc() {
                   <Field label="Headwall flashing (LF)" value={f.headwallLf} onChange={set('headwallLf')} />
                 </div>
                 <Field label="Ice & water override (sq ft)" hint={`Auto-calculated: eaves × 6 + valleys × 3 = ${calc.iwAuto} sq ft`} value={f.iceWaterOverride} onChange={set('iceWaterOverride')} placeholder="Leave blank for auto" />
+              </Section>
+              <Section title="Steep pitch sections">
+                <p className="mb-2 text-xs leading-relaxed text-on-surface-variant">Enter squares for each pitch. The fee is added per square at the listed rate.</p>
+                <div className="grid gap-x-5 sm:grid-cols-2">
+                  {STEEP_FEES.map(({ pitch, rate, field }) => (
+                    <div key={pitch}><Field label={`${pitch} pitch ($${rate}/SQ)`} value={f[field]} onChange={set(field)} placeholder="0" /></div>
+                  ))}
+                </div>
               </Section>
               <Section title="Vents & penetrations">
                 <div className="grid gap-x-5 sm:grid-cols-2">
@@ -684,6 +708,9 @@ export default function TealMaterialCalc() {
                       <TotalRow label="Material order price" value={money(calc.total)} strong />
                       <TotalRow label="Labor cost" value={money(calc.laborCost)} muted />
                       <TotalRow label={`Labor sale price · ${calc.laborSquares.toFixed(2)} SQ`} value={money(calc.labor)} />
+                      {calc.steepSections.map((section) => (
+                        <div key={section.pitch}><TotalRow label={`Steep fee · ${section.pitch} (${section.squares} SQ × ${money(section.rate)}/SQ)`} value={money(section.total)} /></div>
+                      ))}
                     </div>
                   </details>
                   <div className="mt-3 grid grid-cols-2 gap-2">
