@@ -460,7 +460,7 @@ export default function TealMaterialCalc() {
         autoTable(doc, {
           startY: summaryY + 10,
           margin: { left: margin, right: margin },
-          head: [['Steep pitch', 'Squares', 'Rate / SQ', 'Fee']],
+          head: [['Pitch', 'Squares', 'Rate / SQ', 'Estimate fee']],
           body: [
             ...calc.steepSections.map((section) => [
               section.pitch,
@@ -468,7 +468,7 @@ export default function TealMaterialCalc() {
               money(section.rate),
               money(section.total),
             ]),
-            ['Total steep pitch fees', '', '', money(calc.steepFeeTotal)],
+            ['Steep pitch estimate fee total', '', '', money(calc.steepFeeTotal)],
           ],
           styles: { font: 'helvetica', fontSize: 8, cellPadding: 5, textColor: [45, 50, 46], lineColor: [226, 229, 226], lineWidth: 0.4 },
           headStyles: { fillColor: [40, 77, 60], textColor: [255, 255, 255], fontStyle: 'bold' },
@@ -704,14 +704,14 @@ export default function TealMaterialCalc() {
 
             {calc.steepSections.length > 0 && (
               <section className="border-b border-surface-variant px-5 py-4 sm:px-6">
-                <h3 className="text-sm font-extrabold text-charcoal">Steep pitch sections</h3>
+                <h3 className="text-sm font-extrabold text-charcoal">Steep pitch estimate fee</h3>
                 <div className="mt-2 space-y-2">
                   {calc.steepSections.map((section) => (
                     <div key={section.pitch}>
-                      <TotalRow label={`${section.pitch} · ${section.squares} SQ × ${money(section.rate)}/SQ`} value={money(section.total)} />
+                      <TotalRow label={`${section.pitch} pitch · ${section.squares} SQ × ${money(section.rate)}/SQ`} value={money(section.total)} />
                     </div>
                   ))}
-                  <TotalRow label="Steep pitch fees" value={money(calc.steepFeeTotal)} strong />
+                  <TotalRow label="Steep pitch estimate fee" value={money(calc.steepFeeTotal)} strong />
                 </div>
               </section>
             )}
@@ -769,6 +769,7 @@ export default function TealMaterialCalc() {
                       <p className="mt-1 truncate text-base font-black tabular-nums sm:text-lg">{money(calc.jobCost)}</p>
                     </div>
                   </div>
+                  {calc.steepFeeTotal > 0 && <TotalRow label="Steep pitch estimate fee (included)" value={money(calc.steepFeeTotal)} />}
                   {calc.roofSq > 0 && <TotalRow label="Estimated price per roof SQ" value={money(calc.jobCost / calc.roofSq)} muted />}
                   {calc.missing && <p className="mt-3 flex gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><TriangleAlert size={16} className="shrink-0" /> Some items need a price. The total excludes those unpriced items.</p>}
                 </div>
