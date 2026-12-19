@@ -80,7 +80,7 @@ const STEEP_FEES = [
 
 const EMPTY_FORM = {
   customer: '', address: '', jobDate: new Date().toISOString().slice(0, 10), color: '', dripColor: '',
-  roofSqFt: '', wastePct: '10', ridgeLf: '', hipLf: '', valleyLf: '', eaveLf: '', rakeLf: '', stepLf: '',
+  roofSquares: '', wastePct: '10', ridgeLf: '', hipLf: '', valleyLf: '', eaveLf: '', rakeLf: '', stepLf: '',
   headwallLf: '', iceWaterOverride: '', pipeBoots: '', furnaceCaps: '', turtleVents: '', turbines: '', ridgeVentLf: '',
   pitch7Squares: '', pitch8Squares: '', pitch9Squares: '', pitch10Squares: '', pitch11Squares: '', pitch12Squares: '',
 };
@@ -172,7 +172,7 @@ export default function TealMaterialCalc() {
   const set = (key: keyof FormState) => (value: string) => setF((previous) => ({ ...previous, [key]: value }));
 
   const calc = useMemo(() => {
-    const roofSq = num(f.roofSqFt) / 100;
+    const roofSq = num(f.roofSquares);
     const waste = num(f.wastePct) / 100;
     const sqWithWaste = roofSq * (1 + waste);
     const shingleBundles = up(sqWithWaste * RULES.bundlesPerSquare);
@@ -197,8 +197,8 @@ export default function TealMaterialCalc() {
       }
     };
 
-    add({ name: selectedShingle.name + color, sku: selectedShingle.sku }, shingleBundles, selectedShingle.perSquare / 3,
-      `${roofSq.toFixed(2)} SQ + ${num(f.wastePct)}% waste = ${(shingleBundles / 3).toFixed(2)} SQ`);
+    add({ name: selectedShingle.name + color, sku: selectedShingle.sku }, shingleBundles, selectedShingle.perSquare / RULES.bundlesPerSquare,
+      `${RULES.bundlesPerSquare} bundles/SQ × ${roofSq.toFixed(2)} SQ + ${num(f.wastePct)}% waste = ${shingleBundles} bundles`);
     const hr = num(f.hipLf) + num(f.ridgeLf);
     add({ ...PRICES.hipRidge, name: PRICES.hipRidge.name + color }, up(hr / RULES.hipRidgeLfPerBundle), PRICES.hipRidge.price,
       `(${num(f.hipLf)} hip + ${num(f.ridgeLf)} ridge) ÷ 36.5`);
@@ -272,7 +272,7 @@ export default function TealMaterialCalc() {
       'QTY  UOM   SKU            ITEM',
       ...calc.lines.map((line) => `${String(line.qty).padEnd(4)} ${String(line.uom || '').padEnd(5)} ${String(line.sku).padEnd(14)} ${line.name}`),
       '',
-      `Roof: ${calc.roofSq.toFixed(2)} SQ (${(calc.shingleBundles / 3).toFixed(2)} SQ ordered w/ waste)`,
+      `Roof: ${calc.roofSq.toFixed(2)} SQ (${(calc.shingleBundles / RULES.bundlesPerSquare).toFixed(2)} SQ ordered w/ waste; ${calc.shingleBundles} bundles)`,
       '',
       'Thank you — Teal Roofing',
     ];
@@ -297,7 +297,7 @@ export default function TealMaterialCalc() {
       customer: 'Pauline Orwa',
       address: '7101 East 102nd Street, Kansas City, MO 64134-2004',
       jobDate: new Date().toISOString().slice(0, 10),
-      roofSqFt: '2519',
+      roofSquares: '25.19',
       wastePct: '10',
       ridgeLf: '50',
       valleyLf: '30',
@@ -551,8 +551,8 @@ export default function TealMaterialCalc() {
                 <Select label="Delivery" value={delivery} onChange={setDelivery} options={Object.entries(PRICES.delivery).map(([key, value]) => [key, `${value.name}${value.price ? ` (${money(value.price)})` : ''}`])} />
               </Section>
               <Section title="Roof measurements">
-                <Field label="Roof area (sq ft)" hint="Total roof area, before waste" value={f.roofSqFt} onChange={set('roofSqFt')} placeholder="0" />
-                <Field label="Waste %" hint="Use EagleView suggested waste; shingles use 3 bundles per square" value={f.wastePct} onChange={set('wastePct')} />
+                <Field label="Roof area (SQ)" hint="Enter total roof squares before waste (1 SQ = 100 sq ft)" value={f.roofSquares} onChange={set('roofSquares')} placeholder="0" />
+                <Field label="Waste %" hint="Applied after 3 bundles per SQ; bundle quantity rounds up to whole bundles" value={f.wastePct} onChange={set('wastePct')} />
                 <div className="grid gap-x-5 sm:grid-cols-2">
                   <Field label="Ridges (LF)" value={f.ridgeLf} onChange={set('ridgeLf')} />
                   <Field label="Hips (LF)" value={f.hipLf} onChange={set('hipLf')} />
@@ -609,7 +609,7 @@ export default function TealMaterialCalc() {
             </div>
             <div className="grid grid-cols-2 gap-3 bg-surface-dim px-5 py-4 sm:px-6">
               <div><p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Roof area</p><p className="mt-1 text-lg font-extrabold">{calc.roofSq.toFixed(2)} <span className="text-xs font-semibold">SQ</span></p></div>
-              <div><p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">With waste</p><p className="mt-1 text-lg font-extrabold">{(calc.shingleBundles / 3).toFixed(2)} <span className="text-xs font-semibold">SQ</span></p></div>
+              <div><p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">With waste</p><p className="mt-1 text-lg font-extrabold">{(calc.shingleBundles / RULES.bundlesPerSquare).toFixed(2)} <span className="text-xs font-semibold">SQ</span></p></div>
             </div>
 
             <details className="border-b border-surface-variant">
