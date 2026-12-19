@@ -460,22 +460,20 @@ export default function TealMaterialCalc() {
         autoTable(doc, {
           startY: summaryY + 10,
           margin: { left: margin, right: margin },
-          head: [['Pitch', 'Squares', 'Rate / SQ', 'Estimate fee']],
+          head: [['Pitch', 'Squares', 'Estimate fee']],
           body: [
             ...calc.steepSections.map((section) => [
               section.pitch,
               `${section.squares} SQ`,
-              money(section.rate),
               money(section.total),
             ]),
-            ['Steep pitch estimate fee total', '', '', money(calc.steepFeeTotal)],
+            ['Steep pitch estimate fee total', '', money(calc.steepFeeTotal)],
           ],
           styles: { font: 'helvetica', fontSize: 8, cellPadding: 5, textColor: [45, 50, 46], lineColor: [226, 229, 226], lineWidth: 0.4 },
           headStyles: { fillColor: [40, 77, 60], textColor: [255, 255, 255], fontStyle: 'bold' },
           columnStyles: {
             1: { halign: 'right' },
             2: { halign: 'right' },
-            3: { halign: 'right' },
           },
           didDrawPage: () => {
             const page = doc.getNumberOfPages();
