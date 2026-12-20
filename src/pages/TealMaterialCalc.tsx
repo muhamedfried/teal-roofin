@@ -52,6 +52,11 @@ const NOT_ON_SHEET = {
 };
 
 const LABOR = { crew: "Cesar's crew", perSquare: 130 };
+const GUTTER_PRICES = {
+  '5': { removal: 1, gutterInstall: 6.25, downspoutInstall: 5.5, elbows: 5.95, miters: 5.5, endCaps: 5.5 },
+  '6': { removal: 1, gutterInstall: 7.25, downspoutInstall: 6.5, elbows: 6.5, miters: 6.5, endCaps: 6.5 },
+};
+type GutterSize = keyof typeof GUTTER_PRICES;
 const RULES = {
   bundlesPerSquare: 3,
   hipRidgeLfPerBundle: 36.5,
@@ -83,6 +88,7 @@ const EMPTY_FORM = {
   roofSquares: '', wastePct: '10', ridgeLf: '', hipLf: '', valleyLf: '', eaveLf: '', rakeLf: '', stepLf: '',
   headwallLf: '', iceWaterOverride: '', pipeBoots: '', furnaceCaps: '', turtleVents: '', turbines: '', ridgeVentLf: '',
   pitch7Squares: '', pitch8Squares: '', pitch9Squares: '', pitch10Squares: '', pitch11Squares: '', pitch12Squares: '',
+  gutterRemovalLf: '', gutterLf: '', downspoutFt: '', gutterElbows: '', gutterMiters: '', gutterEndCaps: '',
 };
 const BLANK = EMPTY_FORM;
 const DEFAULT_SCOPE_NOTES = [
@@ -155,6 +161,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function TealMaterialCalc() {
   const [f, setF] = useState<FormState>(BLANK);
   const [shingle, setShingle] = useState('NOR');
+  const [gutterSize, setGutterSize] = useState<GutterSize>('5');
   const [iwSku, setIwSku] = useState('IKOSS');
   const [dripSku, setDripSku] = useState('RAMSD');
   const [valleySku, setValleySku] = useState('RAMWV20');
@@ -188,6 +195,22 @@ export default function TealMaterialCalc() {
     const dripColor = f.dripColor || f.color;
     const marginPercent = Math.min(Math.max(num(profitMarginPct), 0), 90);
     const sellPriceFactor = 1 / (1 - marginPercent / 100);
+    const selectedGutterPrices = GUTTER_PRICES[gutterSize];
+    const gutterSections = [
+      { name: 'Removal of Existing Gutters', quantity: num(f.gutterRemovalLf), unit: 'LF', rate: selectedGutterPrices.removal },
+      { name: `Installation of ${gutterSize}" Aluminum Seamless Gutters`, quantity: num(f.gutterLf), unit: 'LF', rate: selectedGutterPrices.gutterInstall },
+      { name: `Installation of ${gutterSize === '5' ? '2x3' : '3x4'} Downspout`, quantity: num(f.downspoutFt), unit: 'FT', rate: selectedGutterPrices.downspoutInstall },
+      { name: 'A/B Elbows', quantity: num(f.gutterElbows), unit: 'EA', rate: selectedGutterPrices.elbows },
+      { name: 'Inside/Outside Miter', quantity: num(f.gutterMiters), unit: 'EA', rate: selectedGutterPrices.miters },
+      { name: 'End Caps', quantity: num(f.gutterEndCaps), unit: 'EA', rate: selectedGutterPrices.endCaps },
+    ].filter((section) => section.quantity > 0).map((section) => {
+      const cost = roundMoney(section.quantity * section.rate);
+      return {
+        ...section,
+        cost,
+        sellTotal: roundMoney(cost * sellPriceFactor),
+      };
+    });
     const selectedShingle = PRICES.shingles[shingle as keyof typeof PRICES.shingles];
     const calculatedCostLines: Omit<Item, 'sellUnitPrice' | 'sellTotal'>[] = [];
     const add = (item: { name: string; sku: string; uom?: string }, qty: number, unitPrice: number, note: string, missingPrice = false) => {
@@ -235,6 +258,8 @@ export default function TealMaterialCalc() {
     add(NOT_ON_SHEET.capNails, up(roofSq / RULES.squaresPerCapNailBox), capNailPrice, `${roofSq.toFixed(2)} SQ ÷ 17`, capNailPrice === 0);
     add(PRICES.caulk, up(roofSq / RULES.squaresPerCaulk), PRICES.caulk.price, `${roofSq.toFixed(2)} SQ ÷ 10`);
 
+    const gutterCost = roundMoney(gutterSections.reduce((sum, section) => sum + section.cost, 0));
+    const gutterSellTotal = roundMoney(gutterSections.reduce((sum, section) => sum + section.sellTotal, 0));
     const materialCost = roundMoney(calculatedCostLines.reduce((sum, line) => sum + line.total, 0));
     const lines: Item[] = calculatedCostLines.map((line) => ({
       ...line,
@@ -244,21 +269,22 @@ export default function TealMaterialCalc() {
     const materials = roundMoney(lines.reduce((sum, line) => sum + line.sellTotal, 0));
     const selectedDelivery = delivery as keyof typeof PRICES.delivery;
     const del = lines.length ? PRICES.delivery[selectedDelivery] : PRICES.delivery.none;
-    const tax = roundMoney(materials * (num(taxPct) / 100));
+    const tax = roundMoney((materials + gutterSellTotal) * (num(taxPct) / 100));
     const deliveryPrice = roundMoney(del.price * sellPriceFactor);
-    const total = roundMoney(materials + tax + deliveryPrice);
     const laborSquares = shingleBundles / RULES.bundlesPerSquare;
     const laborCost = roundMoney(laborSquares * num(laborRate));
     const labor = roundMoney(laborCost * sellPriceFactor);
+    const estimateSubtotal = roundMoney(materials + gutterSellTotal + tax + deliveryPrice);
     return {
-      laborSquares, labor, laborCost, steepSections, steepFeeTotal, jobCost: roundMoney(total + labor + steepFeeTotal), lines, roofSq, sqWithWaste, shingleBundles,
-      materialCost, materials, del, deliveryPrice, tax, total, marginPercent,
-      grossProfit: roundMoney(materials + deliveryPrice + labor + steepFeeTotal - materialCost - del.price - laborCost),
+      laborSquares, labor, laborCost, gutterSections, gutterCost, gutterSellTotal,
+      steepSections, steepFeeTotal, jobCost: roundMoney(estimateSubtotal + labor + steepFeeTotal), lines, roofSq, sqWithWaste, shingleBundles,
+      materialCost, materials, del, deliveryPrice, tax, total: estimateSubtotal, marginPercent,
+      grossProfit: roundMoney(materials + gutterSellTotal + deliveryPrice + labor + steepFeeTotal - materialCost - gutterCost - del.price - laborCost),
       iwAuto, hasRidgeVent,
       droppedTurtles: hasRidgeVent && num(f.turtleVents) > 0,
       missing: lines.some((line) => line.missingPrice),
     };
-  }, [f, shingle, iwSku, dripSku, valleySku, delivery, taxPct, profitMarginPct, extraPrices, laborRate]);
+  }, [f, shingle, gutterSize, iwSku, dripSku, valleySku, delivery, taxPct, profitMarginPct, extraPrices, laborRate]);
 
   const orderText = useMemo(() => {
     const lines = [
@@ -310,6 +336,7 @@ export default function TealMaterialCalc() {
       ridgeVentLf: '12',
     });
     setShingle('NOR');
+    setGutterSize('5');
     setIwSku('IKOSS');
     setDripSku('RAMSD');
     setValleySku('RAMWV20');
@@ -480,11 +507,55 @@ export default function TealMaterialCalc() {
         });
         summaryY = (doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? summaryY;
       }
-      if (summaryY > pageHeight - 190) {
+      if (calc.gutterSections.length > 0) {
+        if (summaryY > pageHeight - 360) {
+          doc.addPage();
+          summaryY = margin;
+        }
+        autoTable(doc, {
+          startY: summaryY + 10,
+          margin: { left: margin, right: margin },
+          head: [['Gutter work', 'Quantity']],
+          body: calc.gutterSections.map((section) => [
+            section.name,
+            `${section.quantity} ${section.unit}`,
+          ]),
+          styles: { font: 'helvetica', fontSize: 8, cellPadding: 5, textColor: [45, 50, 46], lineColor: [226, 229, 226], lineWidth: 0.4 },
+          headStyles: { fillColor: [40, 77, 60], textColor: [255, 255, 255], fontStyle: 'bold' },
+          columnStyles: {
+            1: { halign: 'right' },
+          },
+          didDrawPage: () => {
+            const page = doc.getNumberOfPages();
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(115, 120, 115);
+            doc.text(`Teal Roofing  ·  Page ${page}`, pageWidth - margin, pageHeight - 20, { align: 'right' });
+          },
+        });
+        summaryY = (doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? summaryY;
+      }
+      if (summaryY > pageHeight - 260) {
         doc.addPage();
         summaryY = margin;
       }
-      summaryY += 24;
+      const gutterTax = roundMoney(calc.gutterSellTotal * (num(taxPct) / 100));
+      const gutterEstimateTotal = roundMoney(calc.gutterSellTotal + gutterTax);
+      const roofingTotal = roundMoney(calc.jobCost - gutterEstimateTotal);
+      const estimateBreakdown = [
+        { label: 'Gutter estimate total (incl. tax)', value: money(gutterEstimateTotal) },
+        { label: 'Roofing total', value: money(roofingTotal) },
+      ];
+      summaryY += 8;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(45, 50, 46);
+      estimateBreakdown.forEach(({ label, value }, index) => {
+        const rowY = summaryY + 12 + index * 14;
+        doc.text(label, pageWidth - margin - 190, rowY);
+        doc.text(value, pageWidth - margin, rowY, { align: 'right' });
+      });
+      summaryY += estimateBreakdown.length * 14 + 16;
       doc.setDrawColor(40, 77, 60);
       doc.setLineWidth(1.2);
       doc.line(pageWidth - margin - 190, summaryY - 7, pageWidth - margin, summaryY - 7);
@@ -538,6 +609,7 @@ export default function TealMaterialCalc() {
   };
   const newJob = () => {
     setF({ ...EMPTY_FORM, jobDate: new Date().toISOString().slice(0, 10) });
+    setGutterSize('5');
     setDelivery('DEL');
     setTaxPct('8.975');
     setExtraPrices(Object.fromEntries(Object.entries(NOT_ON_SHEET).map(([key, value]) => [key, String(value.price)])));
@@ -591,6 +663,33 @@ export default function TealMaterialCalc() {
                   <Field label="Headwall flashing (LF)" value={f.headwallLf} onChange={set('headwallLf')} />
                 </div>
                 <Field label="Ice & water override (sq ft)" hint={`Auto-calculated: eaves × 6 + valleys × 3 = ${calc.iwAuto} sq ft`} value={f.iceWaterOverride} onChange={set('iceWaterOverride')} placeholder="Leave blank for auto" />
+              </Section>
+              <Section title="Gutters & downspouts">
+                <Select
+                  label="Gutter size"
+                  value={gutterSize}
+                  onChange={(value) => setGutterSize(value === '6' ? '6' : '5')}
+                  options={[
+                    ['5', '5" gutters / 2x3 downspouts'],
+                    ['6', '6" gutters / 3x4 downspouts'],
+                  ]}
+                />
+                <p className="mb-2 text-xs leading-relaxed text-on-surface-variant">
+                  These are base prices; your existing profit-margin setting and sales tax are applied.
+                  <span className="mt-1 block">
+                    Removal {money(GUTTER_PRICES[gutterSize].removal)}/LF · Gutter install {money(GUTTER_PRICES[gutterSize].gutterInstall)}/LF ·
+                    Downspout install {money(GUTTER_PRICES[gutterSize].downspoutInstall)}/FT · Elbows {money(GUTTER_PRICES[gutterSize].elbows)}/EA ·
+                    Miters {money(GUTTER_PRICES[gutterSize].miters)}/EA · End caps {money(GUTTER_PRICES[gutterSize].endCaps)}/EA
+                  </span>
+                </p>
+                <div className="grid gap-x-5 sm:grid-cols-2">
+                  <Field label="Removal of existing gutters (LF)" value={f.gutterRemovalLf} onChange={set('gutterRemovalLf')} placeholder="0" />
+                  <Field label="Gutter length (LF)" value={f.gutterLf} onChange={set('gutterLf')} placeholder="0" />
+                  <Field label="Downspout length (FT)" value={f.downspoutFt} onChange={set('downspoutFt')} placeholder="0" />
+                  <Field label="A/B elbows (EA)" value={f.gutterElbows} onChange={set('gutterElbows')} placeholder="0" />
+                  <Field label="Inside/outside miters (EA)" value={f.gutterMiters} onChange={set('gutterMiters')} placeholder="0" />
+                  <Field label="End caps (EA)" value={f.gutterEndCaps} onChange={set('gutterEndCaps')} placeholder="0" />
+                </div>
               </Section>
               <Section title="Steep pitch sections">
                 <p className="mb-2 text-xs leading-relaxed text-on-surface-variant">Enter squares for each pitch. The fee is added per square at the listed rate.</p>
@@ -663,7 +762,7 @@ export default function TealMaterialCalc() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <label htmlFor="profit-margin-range" className="text-sm font-extrabold text-charcoal">Profit margin</label>
-                  <p className="mt-0.5 text-xs text-on-surface-variant">Sell price = cost ÷ (1 − margin)</p>
+                  <p className="mt-0.5 text-xs text-on-surface-variant">Applied to roofing and gutter costs: sell price = cost ÷ (1 − margin).</p>
                 </div>
                 <label className="flex h-10 items-center overflow-hidden rounded border border-surface-variant bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
                   <input
@@ -695,21 +794,7 @@ export default function TealMaterialCalc() {
               </div>
             </section>
 
-            {calc.steepSections.length > 0 && (
-              <section className="border-b border-surface-variant px-5 py-4 sm:px-6">
-                <h3 className="text-sm font-extrabold text-charcoal">Steep pitch estimate fee</h3>
-                <div className="mt-2 space-y-2">
-                  {calc.steepSections.map((section) => (
-                    <div key={section.pitch}>
-                      <TotalRow label={`${section.pitch} pitch · ${section.squares} SQ × ${money(section.rate)}/SQ`} value={money(section.total)} />
-                    </div>
-                  ))}
-                  <TotalRow label="Steep pitch estimate fee" value={money(calc.steepFeeTotal)} strong />
-                </div>
-              </section>
-            )}
-
-            {calc.lines.length === 0 ? (
+            {calc.lines.length === 0 && calc.gutterSections.length === 0 && calc.steepSections.length === 0 ? (
               <div className="px-6 py-10 text-center">
                 <Calculator className="mx-auto text-primary/60" size={30} />
                 <p className="mt-3 font-bold">Your takeoff will appear here</p>
@@ -717,26 +802,62 @@ export default function TealMaterialCalc() {
               </div>
             ) : (
               <>
-                <div className="max-h-[55vh] overflow-auto">
-                  <table className="w-full min-w-[580px] border-collapse text-left text-sm">
-                    <thead className="sticky top-0 bg-white text-[10px] uppercase tracking-wide text-on-surface-variant shadow-[0_1px_0_#e5d9c4]">
-                      <tr><th className="px-3 py-2.5 text-right">Qty</th><th className="px-2 py-2.5">UOM</th><th className="px-2 py-2.5">SKU / Item</th><th className="px-2 py-2.5 text-right">Unit cost / sell</th><th className="px-3 py-2.5 text-right">Sell total</th></tr>
-                    </thead>
-                    <tbody>
-                      {calc.lines.map((line, index) => (
-                        <tr key={`${line.sku}-${index}`} className="border-b border-surface-variant/70 align-top last:border-0">
-                          <td className="px-3 py-2.5 text-right font-bold tabular-nums">{line.qty}</td>
-                          <td className="px-2 py-2.5 text-on-surface-variant">{line.uom}</td>
-                          <td className="max-w-[210px] px-2 py-2.5"><p className="font-semibold text-charcoal">{line.name}</p><p className="mt-0.5 text-[10px] text-on-surface-variant">{line.sku} · {line.note}</p></td>
-                          <td className="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">
-                            {line.missingPrice ? <span className="font-bold text-amber-700">PRICE NEEDED</span> : <><span className="block text-[10px] text-on-surface-variant">Cost {money(line.unitPrice)}</span><span className="font-semibold text-charcoal">Sell {money(line.sellUnitPrice)}</span></>}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">{money(line.sellTotal)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {calc.lines.length > 0 && (
+                  <div className="max-h-[55vh] overflow-auto">
+                    <table className="w-full min-w-[580px] border-collapse text-left text-sm">
+                      <thead className="sticky top-0 bg-white text-[10px] uppercase tracking-wide text-on-surface-variant shadow-[0_1px_0_#e5d9c4]">
+                        <tr><th className="px-3 py-2.5 text-right">Qty</th><th className="px-2 py-2.5">UOM</th><th className="px-2 py-2.5">SKU / Item</th><th className="px-2 py-2.5 text-right">Unit cost / sell</th><th className="px-3 py-2.5 text-right">Sell total</th></tr>
+                      </thead>
+                      <tbody>
+                        {calc.lines.map((line, index) => (
+                          <tr key={`${line.sku}-${index}`} className="border-b border-surface-variant/70 align-top last:border-0">
+                            <td className="px-3 py-2.5 text-right font-bold tabular-nums">{line.qty}</td>
+                            <td className="px-2 py-2.5 text-on-surface-variant">{line.uom}</td>
+                            <td className="max-w-[210px] px-2 py-2.5"><p className="font-semibold text-charcoal">{line.name}</p><p className="mt-0.5 text-[10px] text-on-surface-variant">{line.sku} · {line.note}</p></td>
+                            <td className="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">
+                              {line.missingPrice ? <span className="font-bold text-amber-700">PRICE NEEDED</span> : <><span className="block text-[10px] text-on-surface-variant">Cost {money(line.unitPrice)}</span><span className="font-semibold text-charcoal">Sell {money(line.sellUnitPrice)}</span></>}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">{money(line.sellTotal)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {(calc.steepSections.length > 0 || calc.gutterSections.length > 0) && (
+                  <section className="border-y border-surface-variant bg-surface-dim/40 px-5 py-4 sm:px-6">
+                    <div className={`grid gap-3 ${calc.steepSections.length > 0 && calc.gutterSections.length > 0 ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+                      {calc.gutterSections.length > 0 && (
+                        <div className="min-w-0 rounded-md border border-surface-variant bg-white p-3">
+                          <h3 className="text-sm font-extrabold text-charcoal">Gutter estimate</h3>
+                          <p className="mt-1 text-xs text-on-surface-variant">Your {calc.marginPercent}% margin is applied; tax is added separately.</p>
+                          <div className="mt-2 space-y-2">
+                            {calc.gutterSections.map((section) => (
+                              <div key={section.name}>
+                                <TotalRow label={`${section.name} · ${section.quantity} ${section.unit}`} value={money(section.sellTotal)} />
+                                <p className="mt-0.5 text-xs text-on-surface-variant">{money(section.rate)}/{section.unit} base cost</p>
+                              </div>
+                            ))}
+                            <TotalRow label="Gutter estimate total" value={money(calc.gutterSellTotal)} strong />
+                          </div>
+                        </div>
+                      )}
+                      {calc.steepSections.length > 0 && (
+                        <div className="min-w-0 rounded-md border border-surface-variant bg-white p-3">
+                          <h3 className="text-sm font-extrabold text-charcoal">Steep pitch estimate fee</h3>
+                          <div className="mt-2 space-y-2">
+                            {calc.steepSections.map((section) => (
+                              <div key={section.pitch}>
+                                <TotalRow label={`${section.pitch} pitch · ${section.squares} SQ`} value={money(section.total)} />
+                              </div>
+                            ))}
+                            <TotalRow label="Steep pitch estimate fee" value={money(calc.steepFeeTotal)} strong />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
                 <div className="border-t border-surface-variant px-5 py-4 sm:px-6">
                   <details className="group">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-1 text-sm font-bold text-charcoal marker:hidden [&::-webkit-details-marker]:hidden">
@@ -745,11 +866,14 @@ export default function TealMaterialCalc() {
                     <div className="space-y-2 pb-3 pt-3">
                       <TotalRow label="Materials cost" value={money(calc.materialCost)} muted />
                       <TotalRow label="Materials sale price" value={money(calc.materials)} />
+                      <TotalRow label="Gutter services cost" value={money(calc.gutterCost)} muted />
+                      <TotalRow label="Gutter estimate price (with margin)" value={money(calc.gutterSellTotal)} />
                       <TotalRow label={`Sales tax (${num(taxPct)}%)`} value={money(calc.tax)} />
                       <TotalRow label={calc.del.name} value={money(calc.deliveryPrice)} />
-                      <TotalRow label="Material order price" value={money(calc.total)} strong />
+                      <TotalRow label="Materials, gutters & delivery total" value={money(calc.total)} strong />
                       <TotalRow label="Labor cost" value={money(calc.laborCost)} muted />
                       <TotalRow label={`Labor sale price · ${calc.laborSquares.toFixed(2)} SQ`} value={money(calc.labor)} />
+                      {calc.steepFeeTotal > 0 && <TotalRow label="Steep pitch estimate fee" value={money(calc.steepFeeTotal)} />}
                     </div>
                   </details>
                   <div className="mt-3 grid grid-cols-2 gap-2">
@@ -762,9 +886,8 @@ export default function TealMaterialCalc() {
                       <p className="mt-1 truncate text-base font-black tabular-nums sm:text-lg">{money(calc.jobCost)}</p>
                     </div>
                   </div>
-                  {calc.steepFeeTotal > 0 && <TotalRow label="Steep pitch estimate fee (included)" value={money(calc.steepFeeTotal)} />}
                   {calc.roofSq > 0 && <TotalRow label="Estimated price per roof SQ" value={money(calc.jobCost / calc.roofSq)} muted />}
-                  {calc.missing && <p className="mt-3 flex gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><TriangleAlert size={16} className="shrink-0" /> Some items need a price. The total excludes those unpriced items.</p>}
+                  {calc.missing && <p className="mt-3 flex gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><TriangleAlert size={16} className="shrink-0" /> Some roofing items need a price. The total excludes those unpriced amounts.</p>}
                 </div>
               </>
             )}
